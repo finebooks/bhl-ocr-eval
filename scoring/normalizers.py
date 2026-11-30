@@ -30,6 +30,9 @@ from html.parser import HTMLParser
 import jiwer
 
 # Bump these to re-score from cached raw outputs (the "run once, re-score forever" property).
+# 2026-11-30a: fix table-regrouping edge cases (uniform body width + markdown separator guard),
+# fold acute quotes before NFKC, keep line-end em/en-dashes from merging words, stop literal U+FFFD
+# in hypotheses from colliding with the GT wildcard, and classify CJK ideographs (not Hangul) as han.
 # 2026-10-30a: the reading lane reads a table whose header labels repeat (an index printed in two or
 # three columns, emitted as one table: [ , Plate, Species, , Plate, Species]) one column group at a
 # time, top to bottom, instead of row by row. Every other table, and all non-table text, is unchanged.
@@ -44,7 +47,7 @@ import jiwer
 # transcription survives. This intentionally changes reading-lane scores.
 # Earlier U+FFFD fixes keep illegible-bearing words intact and exclude wildcard positions from both
 # errors and the reference denominator.
-NORM_VERSION = "2026-10-30a"
+NORM_VERSION = "2026-11-30a"
 GRAPHEME_MODE = "codepoint"  # not grapheme-cluster; Latin-NFC gap is tiny — see DESIGN.md
 
 REPLACEMENT = "�"  # GT illegible marker → scoring wildcard (matches any OCR char, never an error)
@@ -54,7 +57,7 @@ _PUNCT = re.compile(r"[^\w\s�]", re.UNICODE)  # keep U+FFFD: it marks a WORD a
 _QUOTES = {ord(c): "'" for c in "'’‘ʼ`´"}
 _QUOTES.update({ord(c): '"' for c in "“”"})
 _HYPHENS = {ord(c): "-" for c in "‐‑‒–—―"}
-_DEHYPH = re.compile(r"-\s*\n\s*")  # join line-end hyphenation: "recon-\naissant" -> "reconnaissant"
+_DEHYPH = re.compile(r"[-\u2010\u2011]\s*\n\s*")  # join line-end hyphenation (not em/en-dashes)
 # Invisible formatting codepoints carry no transcription. Deleted (not spaced) in the reading lane so
 # a soft-hyphenated or zero-width-joined GT word stays ONE token instead of fragmenting into two
 # recall targets no model could match. The diplomatic lane stays deliberately minimal and keeps them.
@@ -207,8 +210,11 @@ def _group_major(grid: list[list[str]]) -> str | None:
     if len(grid) < 2:
         return None
     repeats = _header_repeats(grid[0])
-    width = max(len(row) for row in grid[1:])
-    if not repeats or width == 0 or width % repeats:
+    body = [row for row in grid[1:] if row]
+    if not repeats or not body:
+        return None
+    width = max(len(row) for row in body)
+    if width == 0 or width % repeats or sum(len(row) == width for row in body) * 2 <= len(body):
         return None
     step = width // repeats
     parts = [" ".join(c for c in grid[0] if c.strip())]
@@ -220,7 +226,7 @@ def _group_major(grid: list[list[str]]) -> str | None:
 
 
 def _pipe_tables(text: str) -> str:
-    """Regroup markdown pipe tables (2+ consecutive lines starting with `|`)."""
+    """Regroup markdown pipe tables (2+ consecutive lines starting with `|` plus a separator row)."""
     lines, out, i = text.split("\n"), [], 0
     while i < len(lines):
         j = i
@@ -230,12 +236,14 @@ def _pipe_tables(text: str) -> str:
             out.append(lines[i])
             i += 1
             continue
-        grid = []
+        grid, has_sep = [], False
         for line in lines[i:j]:
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if not all(_PIPE_SEPARATOR.fullmatch(c or "--") for c in cells):
+            if all(_PIPE_SEPARATOR.fullmatch(c or "--") for c in cells):
+                has_sep = True
+            else:
                 grid.append(cells)
-        regrouped = _group_major(grid)
+        regrouped = _group_major(grid) if has_sep else None
         out.extend([regrouped] if regrouped is not None else lines[i:j])
         i = j
     return "\n".join(out)
@@ -261,11 +269,11 @@ def _diplomatic(t):
 
 def _reading(t):
     # NFKC folds ligatures/long-s/width variants; case-fold; unify quotes+hyphens; de-hyphenate.
-    # Invisible formatting codepoints are dropped BEFORE de-hyphenation so a soft hyphen cannot
-    # survive as a word-splitting artifact (NFKC does not remove them).
-    t = strip_markup(regroup_tables(t or ""))
-    t = unicodedata.normalize("NFKC", t).translate(_INVISIBLE).translate(_QUOTES).translate(_HYPHENS)
-    t = _DEHYPH.sub("", t).casefold()
+    # Fold quotes before NFKC (acute accent `´` otherwise decomposes to space + combining acute).
+    # Drop invisibles and de-hyphenate before unifying dashes so line-end em/en-dashes don't merge words.
+    t = strip_markup(regroup_tables(t or "")).translate(_QUOTES)
+    t = unicodedata.normalize("NFKC", t).translate(_INVISIBLE)
+    t = _DEHYPH.sub("", t).translate(_HYPHENS).casefold()
     return _WS.sub(" ", t).strip()
 
 
@@ -344,6 +352,10 @@ def edit_counts(ref: str | None, hyp: str | None) -> EditCounts:
     ref, hyp = ref or "", hyp or ""
     if not ref:
         return EditCounts(0, 0, len(hyp), 0)
+    if REPLACEMENT in ref and REPLACEMENT in hyp:
+        # Keep literal U+FFFD in hyp from pairing with GT's wildcard at zero cost and distorting alignment.
+        sentinel = next(chr(c) for c in range(0xE000, 0xF900) if chr(c) not in ref and chr(c) not in hyp)
+        hyp = hyp.replace(REPLACEMENT, sentinel)
     out = jiwer.process_characters(ref, hyp, reference_transform=_CHAR_T,
                                    hypothesis_transform=_CHAR_T)
     return _counts_from_alignment(out.references[0], out.alignments[0])
@@ -360,7 +372,9 @@ def _script(ch):
         name = unicodedata.name(ch)
     except ValueError:
         return "other"
-    for s in ("CYRILLIC", "LATIN", "GREEK", "ARABIC", "HAN", "HEBREW"):
+    if "CJK" in name:
+        return "han"
+    for s in ("CYRILLIC", "LATIN", "GREEK", "ARABIC", "HEBREW"):
         if s in name:
             return s.lower()
     return "other"
