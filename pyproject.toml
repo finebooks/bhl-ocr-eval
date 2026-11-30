@@ -3,7 +3,7 @@ name = "bhl-ocr-eval"
 version = "0.2.0"
 description = "Per-page OCR scorecard for the BHL IMPACT ground truth: a frozen, versioned scoring core plus reporting."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { file = "LICENSE" }
 # The frozen scoring core (scorer/normalizers/report) needs only jiwer at import time; pandas is a
 # lazy, I/O-boundary import in report.py and lives in the dev group instead. The heavier per-runner
