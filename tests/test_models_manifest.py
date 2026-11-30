@@ -64,7 +64,7 @@ def test_committed_provenance_matches_manifest():
         )
 
 
-def test_bake_leaderboard_and_emit_provenance_read_manifest():
+def test_bake_leaderboard_and_emit_provenance_read_manifest(monkeypatch):
     sys.path.insert(0, str(ROOT / "scripts"))
     import bake_leaderboard as BL
     import emit_run_provenance as ERP
@@ -72,6 +72,19 @@ def test_bake_leaderboard_and_emit_provenance_read_manifest():
     assert set(BL.MODELS) == set(_models())
     by_slug = ERP._models_by_slug()
     assert by_slug["tesseract"]["driver"] == "tesseract-port.py"
-    assert by_slug["tesseract"]["in_process"] is True
-    assert by_slug["chandra-ocr2"]["driver"] == "chandra-ocr2-port.py"
-    assert not by_slug["chandra-ocr2"].get("in_process", False)
+    assert "tesseract-port.py" in ERP._in_process_drivers()
+    assert "surya-ocr25-port.py" in ERP._in_process_drivers()
+    assert "chandra-ocr2-port.py" not in ERP._in_process_drivers()
+
+    # Overriding driver_name must decide `in-process` vs `via saturate` from the driver, not the slug.
+    monkeypatch.setattr(ERP, "job_record", lambda jid: {"id": jid})
+    plan = {
+        "run_id": "test",
+        "driver_revision": "abc123",
+        "benchmark": {"repo": "ds", "revision": "rev", "page_set_fingerprint": "fp"},
+        "scoring": {"norm_version": "n", "scorer_version": "s"},
+    }
+    in_proc = ERP.build("custom-diag", "m", ["j1"], "r1", plan, {}, driver_name="surya-ocr25-port.py")
+    assert "in-process" in in_proc["producer"]
+    sat = ERP.build("surya-ocr25", "m", ["j1"], "r1", plan, {}, driver_name="chandra-ocr2-port.py")
+    assert "via saturate" in sat["producer"]

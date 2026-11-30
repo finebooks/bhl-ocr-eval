@@ -44,6 +44,14 @@ def _models_by_slug(path: pathlib.Path = MODELS_PATH) -> dict[str, dict]:
     return {entry["slug"]: entry for entry in raw.values() if "slug" in entry}
 
 
+def _in_process_drivers(path: pathlib.Path = MODELS_PATH) -> set[str]:
+    raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    return {
+        entry["driver"] for entry in raw.values()
+        if entry.get("in_process") and "driver" in entry
+    }
+
+
 def _eval_const(node, env):
     """Evaluate a literal, a simple f-string of earlier module constants, or `.strip()` on one."""
     if isinstance(node, ast.Name) and node.id in env:
@@ -145,7 +153,7 @@ def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=Non
     if serving is not None and serving.get("model", model) is None:
         serving = {**serving, "model": model}
 
-    in_process = bool(entry.get("in_process", False))
+    in_process = driver_name in _in_process_drivers()
     mechanism = "in-process (no saturate pump)" if in_process else "via saturate"
     record = {
         "producer": f"bhl-ocr-eval drivers/{driver_name} {mechanism} on HF Jobs",
