@@ -101,3 +101,57 @@ def test_emit_run_provenance_extracts_all_driver_prompt_forms():
     assert ERP._driver_prompt(root / "drivers" / "ovis-ocr3-port.py", None)
     nemo_serving = ERP.literal_from_module(root / "drivers" / "nemotron-parse-35-port.py", "SERVING")
     assert ERP._driver_prompt(root / "drivers" / "nemotron-parse-35-port.py", nemo_serving)
+
+
+def test_rescore_cached_validates_local_gt_identity_and_rejects_duplicate_keys():
+    import pathlib
+    import sys
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    sys.path.insert(0, str(root / "scripts"))
+    import gt_score as GS
+    import rescore_cached as RC
+
+    class FakeDS:
+        def __init__(self, fp, rows):
+            self._fingerprint = fp
+            self._rows = rows
+            self.column_names = list(rows[0].keys())
+
+        def __getitem__(self, key):
+            return [r[key] for r in self._rows]
+
+        def __iter__(self):
+            return iter(self._rows)
+
+    rows = [{"PageID": 1, "text": "hello world"}]
+    ds_orig = FakeDS("fp-orig", rows)
+    bench = GS.benchmark_provenance("/tmp/local-gt", None, ds_orig)
+
+    loaded = RC._load_gt(bench, "PageID", lambda *_a, **_kw: ds_orig)
+    assert loaded["1"]["text"] == "hello world"
+
+    ds_changed = FakeDS("fp-mutated", rows)
+    with pytest.raises(SystemExit, match="no longer matches stored benchmark provenance"):
+        RC._load_gt(bench, "PageID", lambda *_a, **_kw: ds_changed)
+
+    dup_ocr = pd.DataFrame({"PageID": [1, 1], "ocr": ["a", "b"]})
+    with pytest.raises(SystemExit, match="duplicate key"):
+        RC._text_by_key(dup_ocr, "PageID", "ocr", "m", "dup.parquet")
+
+
+def test_olmocr2_parse_front_matter_handles_blank_and_yaml_dates():
+    import importlib.util
+    import json
+    import pathlib
+
+    pytest.importorskip("yaml")
+    root = pathlib.Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location("olmocr2_port", root / "drivers" / "olmocr2-port.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    assert json.loads(mod.parse_front_matter("---\ndate: 2026-11-30\n---")) == {"date": "2026-11-30"}
+    assert json.loads(mod.parse_front_matter("---\nis_table: false\n---")) == {"is_table": False}
+    assert mod.parse_front_matter("---\n: [broken\n---") == "{}"

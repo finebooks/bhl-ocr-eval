@@ -112,13 +112,15 @@ def test_truncated_on_clean_row_never_masks_a_producer_error():
 
 
 def test_bootstrap_ci_is_invariant_to_row_order():
+    # Three distinct volumes so reversing row order changes cluster order and would shift CIs
+    # if bootstrap_ci did not sort cluster keys before resampling.
     rows = []
-    for pid, vol, subs in [(1, "vol_a", 5), (2, "vol_a", 10), (3, "vol_b", 25), (4, "vol_b", 30)]:
+    for pid, vol, subs in [(1, "vol_a", 2), (2, "vol_b", 12), (3, "vol_c", 35)]:
         r = _rows(n_clean=1)[0]
         r.update(page_id=pid, volume=vol, cer_body_read_s=subs, cer_body_read_h=100 - subs)
         rows.append(r)
-    a = RPT.model_scorecard(rows, ci_n=200, expected_n=4, missing_n=0)
-    b = RPT.model_scorecard(list(reversed(rows)), ci_n=200, expected_n=4, missing_n=0)
+    a = RPT.model_scorecard(rows, ci_n=200, expected_n=3, missing_n=0)
+    b = RPT.model_scorecard(list(reversed(rows)), ci_n=200, expected_n=3, missing_n=0)
     assert a["cer_ci"] == b["cer_ci"]
     assert a["cer_all_pages_ci"] == b["cer_all_pages_ci"]
 

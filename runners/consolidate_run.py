@@ -136,17 +136,14 @@ def consolidate(frame, *, id_col, key_col, raw_col, error_col, finish_col, expec
         finish = finish.astype(object).where(finish.notna() | ~at_cap, "length")
 
     # 1. producer errors: no `raw` key at all -> parquet null. Seal with the recorded reason.
-    is_err = raw.isna() | errors.notna()
-    # 2. truncation: token-cap hit (finish_reason == "length") on rows that returned text.
-    is_trunc = (~is_err) & (finish == "length")
-    # 3. other non-stop finish reasons (e.g. content_filter, error): producer errors, not loops.
-    is_bad_finish = (~is_err) & finish.notna() & (finish != "stop") & (finish != "length")
+    is_err = (raw.isna() | errors.notna()).fillna(False).astype(bool)
+    # 2. truncation: DESIGN.md's rule (any non-stop finish reason on rows that returned text).
+    is_trunc = ((~is_err) & finish.notna() & (finish != "stop")).fillna(False).astype(bool)
 
     sealed = raw.astype(object).copy()
     sealed[is_err] = [f"{ERROR_PREFIX}Producer:{e if pd.notna(e) else 'missing raw'}"
                       for e in errors[is_err]]
-    sealed[is_bad_finish] = [f"{ERROR_PREFIX}FinishReason:{f}" for f in finish[is_bad_finish]]
-    sealed[is_trunc] = [f"{ERROR_PREFIX}FinishReason:length"] * int(is_trunc.sum())
+    sealed[is_trunc] = [f"{ERROR_PREFIX}FinishReason:{f}" for f in finish[is_trunc]]
     # Keep the pre-sealing completion. Sealing is a SCORING decision, and this repo's
     # standing promise is that raw model output is cached once and re-scored forever —
     # overwriting it in place would make a truncated page permanently uninspectable from
@@ -157,8 +154,8 @@ def consolidate(frame, *, id_col, key_col, raw_col, error_col, finish_col, expec
 
     counts = {
         "rows": int(len(frame)),
-        "ok": int((~is_err & ~is_trunc & ~is_bad_finish).sum()),
-        "producer_errors": int((is_err | is_bad_finish).sum()),
+        "ok": int((~is_err & ~is_trunc).sum()),
+        "producer_errors": int(is_err.sum()),
         "truncated": int(is_trunc.sum()),
         "finish_reasons": {str(k): int(v) for k, v in finish.value_counts().items()},
     }

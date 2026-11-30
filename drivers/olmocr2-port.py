@@ -70,6 +70,21 @@ TARGET_LONGEST = 1288
 FRONT_MATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*(?:\n(.*))?$", re.DOTALL)
 
 
+def parse_front_matter(content: str | None) -> str:
+    """Extract olmOCR-2 YAML front matter as a JSON object string (never raising on malformed/non-JSON YAML)."""
+    import yaml
+
+    m = FRONT_MATTER_RE.match((content or "").strip())
+    if not m:
+        return "{}"
+    try:
+        parsed = yaml.safe_load(m.group(1))
+        metadata = parsed if isinstance(parsed, dict) else {}
+        return json.dumps(metadata, ensure_ascii=False, default=str)
+    except (yaml.YAMLError, TypeError, ValueError):
+        return "{}"
+
+
 def to_pil(value):
     """One dataset image cell -> a PIL image.
 
@@ -136,7 +151,6 @@ def main():
     ap.add_argument("--retry-errors", action="store_true")
     args = ap.parse_args()
 
-    import yaml
     from saturate import Auto, Engine, dataset_rows, pump, shard_select
 
     rank, world = args.shard
@@ -169,17 +183,10 @@ def main():
         # The front matter is page METADATA, not page text, so it is parsed into its own
         # column here. The matching SPLIT — dropping it off the top of the scored text —
         # is post-processing and lives in normalize_outputs.py (`drop_front_matter`).
-        m = FRONT_MATTER_RE.match((content or "").strip())
-        metadata = {}
-        if m:
-            try:
-                parsed = yaml.safe_load(m.group(1))
-                metadata = parsed if isinstance(parsed, dict) else {}
-            except yaml.YAMLError:
-                metadata = {}
+        metadata_json = parse_front_matter(content)
         usage = body.get("usage") or {}
         return {"raw": content,
-                "markdown_metadata": json.dumps(metadata, ensure_ascii=False),
+                "markdown_metadata": metadata_json,
                 "model": SERVING["model"],
                 "finish_reason": choice.get("finish_reason"),
                 "prompt_tokens": usage.get("prompt_tokens"),

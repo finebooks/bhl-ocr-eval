@@ -221,12 +221,14 @@ def test_token_cap_refuses_a_count_that_is_not_a_number():
         _consolidate(frame, token_cap=8192)
 
 
-def test_non_length_finish_reason_counts_as_producer_error_not_truncation():
-    out, counts = _consolidate(_frame(finish_reason=["stop", "content_filter", "length"]))
-    assert counts["ok"] == 1
+def test_nullable_string_finish_reason_counts_ok_rows_accurately():
+    # Nullable StringDtype produces <NA> on `finish != "stop"` for missing values; those must not
+    # propagate into `counts["ok"]`.
+    frame = _frame(finish_reason=pd.Series([None, "stop", "length"], dtype="string"))
+    out, counts = _consolidate(frame)
+    assert counts["ok"] == 2
     assert counts["truncated"] == 1
-    assert counts["producer_errors"] == 1
-    assert out["raw"].tolist()[1] == "__ERR__FinishReason:content_filter"
+    assert counts["producer_errors"] == 0
     assert out["raw"].tolist()[2] == "__ERR__FinishReason:length"
 
 
@@ -250,7 +252,9 @@ def test_all_null_float_raw_column_seals_without_dtype_error():
 
 
 def test_missing_raw_column_treats_duplicate_ids_as_retried_errors():
-    frame = pd.DataFrame({"id": ["1", "1"], "error": ["e1", "e2"], "model": ["m", "m"]})
+    # Without an error column, missing raw still means error rows (consistent with line 139);
+    # previously retry dedup treated them as two successful rows and refused.
+    frame = pd.DataFrame({"id": ["1", "1"], "model": ["m", "m"]})
     out, counts = _consolidate(frame)
     assert len(out) == 1 and counts["producer_errors"] == 1
 

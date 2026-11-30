@@ -315,7 +315,7 @@ def read_page(predictor, image) -> dict:
     n_failed = sum(1 for c in other if c["error"])
     # Only block-mode outputs reach the page with a cap: the package never keeps a capped
     # full-page output. Layout calls are in `other` too; a capped layout yields no block.
-    capped_in_page = any(b["error"] for b in blocks) or n_capped > 0
+    capped_in_page = any(b["error"] for b in blocks)
     return {
         "raw": json.dumps(blocks, ensure_ascii=False),
         "error": f"{n_failed} block request(s) failed" if n_failed else None,

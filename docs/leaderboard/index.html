@@ -406,7 +406,7 @@ function render(){
       ?`<a class="mdl" href="https://huggingface.co/${d.repo}">${d.name}</a>`
       :`<span class="mdl">${d.name}</span>`;
     html+=`<tr data-n="${d.name}">
-      <td class="l">${nameCell}${d.err?`<span class="err-flag" data-tip="${d.err} of ${d.n+d.err+(d.looped||0)} pages errored — ineligible under fail-closed scoring; every value but CER · all pages is conditional on the ${d.n} successful pages.">⚠ ${d.err} err</span>`:""}<br><span class="org">${d.org}</span></td>
+      <td class="l">${nameCell}${d.err?`<span class="err-flag" data-tip="${d.err} of ${d.n+d.err} pages errored — ineligible under fail-closed scoring; every value but CER · all pages is conditional on the ${d.n} successful pages.">⚠ ${d.err} err</span>`:""}<br><span class="org">${d.org}</span></td>
       <td class="l"><span class="type"><i class="dot" style="background:${CATCOL[d.type]}"></i>${d.type}</span></td>
       <td class="params">${d.params!=null?`<span class="pv">${d.params}</span><span class="pu">B</span>${pbar}`:'<span class="pu">—</span>'}</td>
       <td><span class="cer">${pf(d.cer_all)}</span> <span class="ci">[${pf(d.ci_all[0])}–${pf(d.ci_all[1])}]</span>${cbar}</td>
@@ -474,7 +474,7 @@ document.querySelectorAll("thead th.sortable").forEach(th=>th.addEventListener("
   document.addEventListener("focusout",()=>hide());
 })();
 const exNote=document.getElementById("excludedNote");
-if(EXCLUDED.length){exNote.innerHTML=`<b>Excluded (emergent, not denylist):</b> ${EXCLUDED.map(e=>`${e.name} (${e.err}/${e.submitted??(e.n+e.err)} pages errored)`).join(" · ")} — ineligible under fail-closed scoring.`;}
+if(EXCLUDED.length){const exReason=e=>e.err?`${e.err}/${e.submitted??(e.n+e.err)} pages errored`:e.missing?`${e.missing} pages missing`:`ineligible`;exNote.innerHTML=`<b>Excluded (emergent, not denylist):</b> ${EXCLUDED.map(e=>`${e.name} (${exReason(e)})`).join(" · ")} — ineligible under fail-closed scoring.`;}
 else{exNote.remove();}
 /* the loop% selection-bias caveat, computed from the data so it cannot go stale */
 (function(){

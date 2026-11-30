@@ -223,6 +223,7 @@ def load_board(path, *, with_strata):
                 "name": display,
                 "model_id": model_id,
                 "err": card.get("producer_errors", card["errors"]),
+                "missing": card.get("missing", 0),
                 "n": card["n"],
                 "submitted": card["submitted"],
                 "all_errored": card["cer_reading_micro"] is None,
