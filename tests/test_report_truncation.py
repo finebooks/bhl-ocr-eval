@@ -99,3 +99,50 @@ def test_all_pages_cer_counts_a_truncated_page_as_no_output():
 def test_all_pages_cer_equals_reading_cer_without_truncations():
     card = RPT.model_scorecard(_rows(n_clean=20), ci_n=5, expected_n=20, missing_n=0)
     assert card["cer_reading_all_pages_micro"] == card["cer_reading_micro"]
+
+
+def test_truncated_on_clean_row_never_masks_a_producer_error():
+    rows = _rows(n_clean=2, n_err=1)
+    rows[0]["truncated"] = True  # invalid: clean row falsely marked truncated
+    rows[2]["truncated"] = False  # real producer error
+    card = RPT.model_scorecard(rows, ci_n=5, expected_n=3, missing_n=0)
+    assert card["truncated"] == 0
+    assert card["producer_errors"] == 1
+    assert card["eligible"] is False
+
+
+def test_bootstrap_ci_is_invariant_to_row_order():
+    rows = []
+    for pid, vol, subs in [(1, "vol_a", 5), (2, "vol_a", 10), (3, "vol_b", 25), (4, "vol_b", 30)]:
+        r = _rows(n_clean=1)[0]
+        r.update(page_id=pid, volume=vol, cer_body_read_s=subs, cer_body_read_h=100 - subs)
+        rows.append(r)
+    a = RPT.model_scorecard(rows, ci_n=200, expected_n=4, missing_n=0)
+    b = RPT.model_scorecard(list(reversed(rows)), ci_n=200, expected_n=4, missing_n=0)
+    assert a["cer_ci"] == b["cer_ci"]
+    assert a["cer_all_pages_ci"] == b["cer_all_pages_ci"]
+
+
+def test_stratify_skips_nan_group_keys():
+    rows = _rows(n_clean=2)
+    rows[0]["language"] = "en"
+    rows[1]["language"] = float("nan")
+    assert RPT.stratify_micro(rows, "cer_body_read", "language") == {"en": 1.0}
+    rows[0]["recall"] = 0.9
+    rows[1]["recall"] = 0.5
+    assert RPT.stratify_mean(rows, "recall", "language") == {"en": 0.9}
+
+
+def test_validate_payload_rejects_bad_truncated_flag():
+    import pytest
+    import gt_score as GS
+    import scorer as S
+
+    row = S.score_page("hello", "hello", body_text="hello", furniture_text="", page_id=1)
+    row.update(model="m", volume="v", error=False, truncated=True, sample_stratum="content",
+               sample_stratum_threshold=80, scorecard_schema_version=GS.SCORECARD_SCHEMA_VERSION)
+    with pytest.raises(ValueError, match="truncated=True when error=False"):
+        RPT._validate_payload(row, row_index=0)
+    row["truncated"] = "yes"
+    with pytest.raises(ValueError, match="must be boolean"):
+        RPT._validate_payload(row, row_index=0)

@@ -110,6 +110,12 @@ def _pct(values, probability):
     return values[floor] + (values[ceiling] - values[floor]) * (k - floor)
 
 
+def _page_sort_key(row):
+    if "page_id" in row and row["page_id"] is not None:
+        return (0, str(GS.canonical_page_id(row["page_id"])))
+    return (1, "")
+
+
 def bootstrap_ci(rows, stat_fn, n=1000, alpha=0.05, seed=0, cluster="volume"):
     """Deterministic percentile bootstrap, resampling whole volumes where possible."""
     if not rows:
@@ -117,7 +123,10 @@ def bootstrap_ci(rows, stat_fn, n=1000, alpha=0.05, seed=0, cluster="volume"):
     groups = defaultdict(list)
     for row in rows:
         groups[row.get(cluster)].append(row)
-    units = list(groups.values()) if cluster and None not in groups and len(groups) > 1 else [[row] for row in rows]
+    if cluster and None not in groups and len(groups) > 1:
+        units = [sorted(groups[key], key=_page_sort_key) for key in sorted(groups, key=str)]
+    else:
+        units = [[row] for row in sorted(rows, key=_page_sort_key)]
     rng = random.Random(seed)
     stats = []
     for _ in range(n):
@@ -133,7 +142,7 @@ def bootstrap_ci(rows, stat_fn, n=1000, alpha=0.05, seed=0, cluster="volume"):
 def stratify_micro(rows, key, by):
     groups = defaultdict(list)
     for row in rows:
-        if row.get(by) is not None:
+        if not _is_missing(row.get(by)):
             groups[row[by]].append(row)
     return {group: micro_rate(group_rows, key) for group, group_rows in sorted(groups.items())}
 
@@ -141,7 +150,7 @@ def stratify_micro(rows, key, by):
 def stratify_mean(rows, axis, by):
     groups = defaultdict(list)
     for row in rows:
-        if row.get(by) is not None and row.get(axis) is not None and row[axis] == row[axis]:
+        if not _is_missing(row.get(by)) and not _is_missing(row.get(axis)):
             groups[row[by]].append(row[axis])
     return {group: round(statistics.mean(values), 4) for group, values in sorted(groups.items()) if values}
 
@@ -227,7 +236,10 @@ def model_scorecard(
     # Schema 2.1 carries `truncated` per row, so the count travels WITH the data and any caller —
     # leaderboard.py rebuilding from stored scorecards, not just score_dataset.py in one pass —
     # gets the right eligibility. `truncated_n` remains an override for pre-2.1 rows.
-    from_rows = sum(1 for row in rows if _is_error_flag(row.get("truncated")))
+    from_rows = sum(
+        1 for row in rows
+        if _is_error_flag(row.get(ERROR_FLAG)) and _is_error_flag(row.get("truncated"))
+    )
     truncated = min(from_rows or truncated_n, errors)  # never claim more truncations than errors
     producer_errors = errors - truncated
     missing = missing_n if missing_n is not None else (
@@ -414,6 +426,11 @@ def _validate_payload(row, *, row_index):
         raise ValueError(f"Scorecard row {row_index} is missing required payload fields: " + ", ".join(missing))
     if not isinstance(row[ERROR_FLAG], bool):
         raise ValueError(f"Scorecard row {row_index} field {ERROR_FLAG!r} must be boolean.")
+    if "truncated" in row:
+        if not isinstance(row["truncated"], bool):
+            raise ValueError(f"Scorecard row {row_index} field 'truncated' must be boolean.")
+        if row["truncated"] and not row[ERROR_FLAG]:
+            raise ValueError(f"Scorecard row {row_index} cannot have truncated=True when error=False.")
     if not _nonempty_string(row["volume"]):
         raise ValueError(f"Scorecard row {row_index} field 'volume' must be a non-empty string.")
     if row["sample_stratum"] not in {"content", "sparse_blank"}:
@@ -756,8 +773,9 @@ if __name__ == "__main__":
     for page_id, (full, body, furniture, stratum, volume) in enumerate(pages):
         row = S.score_page(full, body, body_text=body, furniture_text=furniture, page_id=page_id)
         row.update(
-            model="reader", volume=volume, error=False, sample_stratum=stratum,
+            model="reader", volume=volume, error=False, truncated=False, sample_stratum=stratum,
             sample_stratum_threshold=80, scorecard_schema_version=GS.SCORECARD_SCHEMA_VERSION,
+            postproc_version="0",
             score_provenance=N.provenance(), run_provenance={"runner": "report-self-test"},
         )
         rows.append(row)

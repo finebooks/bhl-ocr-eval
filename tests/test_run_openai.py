@@ -275,7 +275,7 @@ def _plan(tmp_path, model="org/model", pages=372):
 def _scorecard(model="other/model", **overrides):
     """A row shaped like a scorecard the board would happily read."""
     row = {"model": model, "page_id": "1", "benchmark_provenance": json.dumps(BENCHMARK),
-           **RPT.current_global_provenance()}
+           "postproc_version": "0", **RPT.current_global_provenance()}
     row.update(overrides)
     return pd.DataFrame([row])
 
@@ -330,6 +330,10 @@ def test_preflight_does_not_ask_when_nothing_would_be_requested(tmp_path):
     pytest.param(lambda path: _scorecard(
         benchmark_provenance=json.dumps({"dataset_id": "other"})).to_parquet(path, index=False),
         id="different-benchmark"),
+    pytest.param(lambda path: _scorecard(postproc_version="3").to_parquet(path, index=False),
+                 id="different-postproc-version"),
+    pytest.param(lambda path: _scorecard(norm_version=None).to_parquet(path, index=False),
+                 id="null-provenance-value"),
 ])
 def test_preflight_refuses_before_spending_on_anything_that_breaks_the_board(tmp_path, write):
     """leaderboard.py globs the whole directory, so the preflight's promise — pay, then get a board —

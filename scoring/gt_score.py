@@ -25,12 +25,13 @@ SCORECARD_SCHEMA_VERSION = "2.1"
 # lives HERE, in the module both runners already share, because duplicating it is exactly what
 # went wrong: score_dataset.py classified truncations while run_openai.py did not, so a board
 # built from run_openai output would have marked every truncating model ineligible.
-TRUNCATION_SENTINEL_PREFIX = "__ERR__FinishReason"
+TRUNCATION_SENTINEL = "__ERR__FinishReason:length"
+TRUNCATION_SENTINEL_PREFIX = TRUNCATION_SENTINEL
 
 
 def is_truncated(text) -> bool:
     """True when a producer sealed this page as a token-cap truncation."""
-    return isinstance(text, str) and text.startswith(TRUNCATION_SENTINEL_PREFIX)
+    return text == TRUNCATION_SENTINEL
 DEFAULT_SAMPLE_STRATUM_THRESHOLD = 80
 SAMPLE_STRATA = ("content", "sparse_blank")
 SAMPLER_PROVENANCE_FIELDS = (

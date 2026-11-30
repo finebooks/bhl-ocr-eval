@@ -82,8 +82,9 @@ Read Loop % alongside CER, never on its own.
   ligatures; *diplomatic* keeps them. A wide gap (LightOnOCR-2: 0.0864 dip / 0.0408 read) means
   normalization choices, not reading errors.
 - **Reads is a policy, not a quality**: whether a model transcribes page furniture (running heads,
-  page numbers). The body-only CER neither rewards nor penalises it — but if you need furniture
-  preserved, this column matters as much as CER.
+  page numbers). Body-only CER compares against body GT, so verbatim models pay a small insertion
+  cost for furniture (while Over-x scores against full text so faithful furniture is not charged as
+  junk) — and if you need furniture preserved, this column matters as much as CER.
 - **Params are measured**, from each repo's safetensors index, not model names: GLM-OCR "0.9B" is
   1.33B; olmOCR-2-"7B" is 8.29B.
 

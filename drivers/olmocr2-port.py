@@ -67,7 +67,7 @@ PROMPT = (
 )
 
 TARGET_LONGEST = 1288
-FRONT_MATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n(.*)$", re.DOTALL)
+FRONT_MATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*(?:\n(.*))?$", re.DOTALL)
 
 
 def to_pil(value):
@@ -169,8 +169,14 @@ def main():
         # The front matter is page METADATA, not page text, so it is parsed into its own
         # column here. The matching SPLIT — dropping it off the top of the scored text —
         # is post-processing and lives in normalize_outputs.py (`drop_front_matter`).
-        m = FRONT_MATTER_RE.match(content.strip())
-        metadata = (yaml.safe_load(m.group(1)) or {}) if m else {}
+        m = FRONT_MATTER_RE.match((content or "").strip())
+        metadata = {}
+        if m:
+            try:
+                parsed = yaml.safe_load(m.group(1))
+                metadata = parsed if isinstance(parsed, dict) else {}
+            except yaml.YAMLError:
+                metadata = {}
         usage = body.get("usage") or {}
         return {"raw": content,
                 "markdown_metadata": json.dumps(metadata, ensure_ascii=False),

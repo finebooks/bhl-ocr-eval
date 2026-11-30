@@ -148,8 +148,9 @@ def main():
         try:
             text = pytesseract.image_to_string(to_pil(r[args.image_column]).convert("RGB"), lang=lang)
             err = None
-        except Exception as e:  # a durable error row, never a sentinel string in the text column
-            text, err = "", f"{type(e).__name__}: {e}"
+        except Exception as e:
+            err = f"{type(e).__name__}: {e}"
+            text = f"__ERR__Producer:{err}"
         rows.append({args.id_column: r[args.id_column], "markdown": text, "lang": lang,
                      "model": "tesseract-5", "tesseract_version": version, "error": err})
         if (i + 1) % 250 == 0:

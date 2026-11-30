@@ -453,7 +453,7 @@ def board_blockers(models, targets, benchmark, scorecards_dir=SCORECARDS):
     """
     target_paths = {pathlib.Path(target).resolve() for target in targets}
     wanted = set(models)
-    expected_versions = RPT.current_global_provenance()
+    expected_versions = {**RPT.current_global_provenance(), "postproc_version": "0"}
     expected_benchmark = RPT.stable_provenance(benchmark)
     blockers = {}
     for path in sorted(pathlib.Path(scorecards_dir).glob("*.parquet")):
@@ -474,13 +474,17 @@ def board_blockers(models, targets, benchmark, scorecards_dir=SCORECARDS):
         for field, expected in expected_versions.items():
             if field not in existing.columns:
                 reasons.append(f"is missing provenance column {field!r}")
-            elif found := set(existing[field].dropna().unique()) - {expected}:
+            elif existing[field].isna().any():
+                reasons.append(f"has null values in provenance column {field!r}")
+            elif found := set(existing[field].unique()) - {expected}:
                 reasons.append(f"carries {field} {', '.join(sorted(map(str, found)))} "
                                f"but this run stamps {expected!r}")
         if "benchmark_provenance" not in existing.columns:
             reasons.append("is missing provenance column 'benchmark_provenance'")
+        elif existing["benchmark_provenance"].isna().any():
+            reasons.append("has null values in provenance column 'benchmark_provenance'")
         elif any(RPT.stable_provenance(value) != expected_benchmark
-                 for value in existing["benchmark_provenance"].dropna().unique()):
+                 for value in existing["benchmark_provenance"].unique()):
             reasons.append("was scored against a different benchmark (mixed benchmark provenance)")
         if reasons:
             blockers[path] = reasons

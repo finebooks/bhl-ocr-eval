@@ -210,6 +210,8 @@ def test_the_truncation_predicate_is_shared_so_runners_cannot_diverge():
     # run_openai.py once classified truncations differently from score_dataset.py, which would
     # have marked every truncating model ineligible on any board built from its output.
     assert GS.is_truncated("__ERR__FinishReason:length") is True
+    assert GS.is_truncated("__ERR__FinishReason:content_filter") is False
+    assert GS.is_truncated("__ERR__FinishReason:None") is False
     assert GS.is_truncated("__ERR__Producer:transport: TimeoutError") is False
     assert GS.is_truncated("real transcribed text") is False
     assert GS.is_truncated(None) is False

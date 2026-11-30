@@ -203,26 +203,31 @@ def load_board(path, *, with_strata):
             "CER). Regenerate it from the scorecards with runners/leaderboard.py."
         )
     scored, excluded = [], []
-    # order = eligible models; ineligible_order = errored models, which still carry
-    # conditional diagnostics unless every page errored (then no score exists at all).
-    for model_id in board["order"] + board.get("ineligible_order", []):
+    # order = eligible models only; ineligible_order models never enter the ranked DATA table.
+    for model_id in board["order"]:
         card = board["scorecards"][model_id]
         if model_id not in META:
             raise SystemExit(
                 f"Model {model_id!r} has no META entry — add params/type/display first."
             )
-        if card["cer_reading_micro"] is None:  # all pages errored → no score exists
-            _, _, display = META[model_id]
-            excluded.append(
-                {
-                    "name": display,
-                    "model_id": model_id,
-                    "err": card["errors"],
-                    "n": card["n"],
-                }
-            )
-            continue
         scored.append(_row(model_id, card, with_strata=with_strata))
+    for model_id in board.get("ineligible_order", []):
+        card = board["scorecards"][model_id]
+        if model_id not in META:
+            raise SystemExit(
+                f"Model {model_id!r} has no META entry — add params/type/display first."
+            )
+        _, _, display = META[model_id]
+        excluded.append(
+            {
+                "name": display,
+                "model_id": model_id,
+                "err": card.get("producer_errors", card["errors"]),
+                "n": card["n"],
+                "submitted": card["submitted"],
+                "all_errored": card["cer_reading_micro"] is None,
+            }
+        )
     scored.sort(key=lambda r: r["cer_all"])
     return board, scored, excluded
 

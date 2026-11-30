@@ -50,7 +50,12 @@ def _find_source(harness, search, cache, override=None):
     `override` (from --source) is used as given; the no-table guard then checks its content."""
     if override is not None:
         return override
-    want = harness["local_file_sha256"]
+    want = harness.get("local_file_sha256")
+    if not want:
+        raise SystemExit(
+            f"run provenance for {harness.get('ocr_source')!r} has no local_file_sha256 "
+            "(e.g. a Hub OCR dataset); pass --source MODEL=PATH to rescore from a local parquet"
+        )
     candidates = [pathlib.Path(harness["ocr_source"]), ROOT / harness["ocr_source"]]
     candidates += [p for d in search for p in sorted(pathlib.Path(d).glob("*.parquet"))]
     for path in candidates:
@@ -104,15 +109,22 @@ def main():
             bench = json.loads(group["benchmark_provenance"].iloc[0])
             gt_key = (bench["dataset_id"], bench["resolved_revision"])
             if gt_key not in gt_cache:
-                ds = load_dataset(gt_key[0], revision=gt_key[1], split="train").remove_columns(["image"])
+                rev = None if str(gt_key[1]).startswith("local:") else gt_key[1]
+                ds = load_dataset(gt_key[0], revision=rev, split="train")
+                if "image" in ds.column_names:
+                    ds = ds.remove_columns(["image"])
                 gt_cache[gt_key] = {GS.canonical_page_id(r[harness["key_column"]]): r for r in ds}
             gt = gt_cache[gt_key]
             source = _find_source(harness, args.search, sha_cache, overrides.get(model))
             ocr = pd.read_parquet(source)
             if harness.get("model_column"):
                 ocr = ocr[ocr[harness["model_column"]] == model]
-            text_by_key = {GS.canonical_page_id(k): t for k, t in zip(ocr[harness["key_column"]],
-                                                                       ocr[harness["ocr_column"]], strict=True)}
+            text_by_key = {}
+            for k, t in zip(ocr[harness["key_column"]], ocr[harness["ocr_column"]], strict=True):
+                cid = GS.canonical_page_id(k)
+                if cid in text_by_key:
+                    raise SystemExit(f"{model}: duplicate key {cid!r} in OCR source {source}")
+                text_by_key[cid] = t
             changed = 0
             for record in group.to_dict("records"):
                 key = GS.canonical_page_id(record["page_id"])

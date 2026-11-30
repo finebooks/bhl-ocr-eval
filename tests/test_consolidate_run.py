@@ -219,3 +219,42 @@ def test_token_cap_refuses_a_count_that_is_not_a_number():
     frame = _frame(finish_reason=[None, None, None], completion_tokens=["8192", "n/a", "4"])
     with pytest.raises(ValueError):
         _consolidate(frame, token_cap=8192)
+
+
+def test_non_length_finish_reason_counts_as_producer_error_not_truncation():
+    out, counts = _consolidate(_frame(finish_reason=["stop", "content_filter", "length"]))
+    assert counts["ok"] == 1
+    assert counts["truncated"] == 1
+    assert counts["producer_errors"] == 1
+    assert out["raw"].tolist()[1] == "__ERR__FinishReason:content_filter"
+    assert out["raw"].tolist()[2] == "__ERR__FinishReason:length"
+
+
+def test_non_range_index_and_token_cap_work_without_misalignment():
+    frame = _frame(finish_reason=[None, None, None], completion_tokens=[100, 8192, 50]).iloc[1:]
+    out, counts = _consolidate(frame, token_cap=8192)
+    assert counts["rows"] == 2 and counts["truncated"] == 1 and counts["ok"] == 1
+    assert out["raw"].tolist()[0] == "__ERR__FinishReason:length"
+
+
+def test_token_cap_must_be_positive():
+    with pytest.raises(SystemExit, match="positive"):
+        _consolidate(_frame(completion_tokens=[0, 1, 2]), token_cap=0)
+
+
+def test_all_null_float_raw_column_seals_without_dtype_error():
+    frame = _frame(raw=[float("nan"), float("nan"), float("nan")], error=["a", "b", "c"])
+    out, counts = _consolidate(frame)
+    assert counts["producer_errors"] == 3
+    assert all(v.startswith("__ERR__Producer:") for v in out["raw"])
+
+
+def test_missing_raw_column_treats_duplicate_ids_as_retried_errors():
+    frame = pd.DataFrame({"id": ["1", "1"], "error": ["e1", "e2"], "model": ["m", "m"]})
+    out, counts = _consolidate(frame)
+    assert len(out) == 1 and counts["producer_errors"] == 1
+
+
+def test_unsupported_uri_scheme_is_rejected():
+    with pytest.raises(SystemExit, match="unsupported URI scheme"):
+        CR._read_parts("s3://bucket/prefix")
