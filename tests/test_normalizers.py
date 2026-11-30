@@ -324,8 +324,13 @@ def test_ragged_body_rows_are_not_regrouped():
 
 
 def test_pipe_lines_without_separator_row_are_not_regrouped():
-    text = "| A | A |\n| 1 | 2 |\n| 3 | 4 |"
-    assert N.regroup_tables(text) == text
+    for text in (
+        "| A | A |\n| 1 | 2 |\n| 3 | 4 |",
+        "| A | A |\n| | |\n| 1 | 2 |\n| 3 | 4 |",
+        "| A | A |\n|\n| 1 | 2 |\n| 3 | 4 |",
+        "| A | A |\n| 1 | 2 |\n|---|---|",
+    ):
+        assert N.regroup_tables(text) == text
 
 
 def test_acute_quotes_fold_and_em_dash_at_line_end_does_not_merge_words():
@@ -333,11 +338,16 @@ def test_acute_quotes_fold_and_em_dash_at_line_end_does_not_merge_words():
     assert N.norm("word—\nnext", "reading") == "word- next"
     assert N.norm("word–\nnext", "reading") == "word- next"
     assert N.norm("recon‐\nnaissant", "reading") == "reconnaissant"
+    for sample in ("´hello´", "\u0149", "\uff40", "\u1fef"):
+        once = N.norm(sample, "reading")
+        assert N.norm(once, "reading") == once
 
 
 def test_literal_fffd_in_hypothesis_does_not_distort_wildcard_alignment():
-    ec = N.edit_counts("\ufffdb", "X\ufffd")
-    assert (ec.s + ec.d + ec.i) == 1
+    # Aligner-independent: without remapping, every optimal alignment pairs the two FFFDs at
+    # raw cost 3 (discounted error 3); remapping gives 4 substitutions minus 2 wildcards = 2.
+    ec = N.edit_counts("a\ufffda\ufffd", "\ufffdb\ufffdb")
+    assert (ec.s + ec.d + ec.i) == 2
 
 
 def test_script_classifies_cjk_ideographs_as_han_and_not_hangul():

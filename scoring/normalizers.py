@@ -239,8 +239,9 @@ def _pipe_tables(text: str) -> str:
         grid, has_sep = [], False
         for line in lines[i:j]:
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if all(_PIPE_SEPARATOR.fullmatch(c or "--") for c in cells):
-                has_sep = True
+            if any(cells) and all(_PIPE_SEPARATOR.fullmatch(c or "--") for c in cells):
+                if len(grid) == 1:
+                    has_sep = True
             else:
                 grid.append(cells)
         regrouped = _group_major(grid) if has_sep else None
@@ -269,10 +270,11 @@ def _diplomatic(t):
 
 def _reading(t):
     # NFKC folds ligatures/long-s/width variants; case-fold; unify quotes+hyphens; de-hyphenate.
-    # Fold quotes before NFKC (acute accent `´` otherwise decomposes to space + combining acute).
+    # Fold acute accent `´` before NFKC (otherwise it decomposes to space + combining acute);
+    # keep full `_QUOTES` after NFKC so NFKC-emitted quotes (`U+0149`, `U+FF40`) stay idempotent.
     # Drop invisibles and de-hyphenate before unifying dashes so line-end em/en-dashes don't merge words.
-    t = strip_markup(regroup_tables(t or "")).translate(_QUOTES)
-    t = unicodedata.normalize("NFKC", t).translate(_INVISIBLE)
+    t = strip_markup(regroup_tables(t or "")).replace("´", "'")
+    t = unicodedata.normalize("NFKC", t).translate(_INVISIBLE).translate(_QUOTES)
     t = _DEHYPH.sub("", t).translate(_HYPHENS).casefold()
     return _WS.sub(" ", t).strip()
 

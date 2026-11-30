@@ -103,7 +103,7 @@ confidence interval overlapping most of the top ten. Three things about it are w
 (dots.mocr) and 0.0560 for dots.ocr. The two lanes differ in whether
 long-s, ligatures and case are folded before scoring, so diplomatic divided by reading measures
 how much of a model's reading-lane score depends on that folding. kraken's is 1.19x (0.0405/0.0340);
-dots.ocr's is 2.50x (0.0560/0.0224) — more than half of its reading-lane score is the fold. The
+dots.ocr's is 2.51x (0.0560/0.0223) — more than half of its reading-lane score is the fold. The
 generative models partly win the reading lane by modernising orthography as they read, and on a
 board about historical print the diplomatic column is the one that says who transcribed the page
 in front of them.
@@ -122,7 +122,7 @@ the error or loop columns:
   The drop capital is its own region, and the line that reaches the recogniser starts after it.
 - *Captions.* Global token evidence 0.53, against 0.84 for dots.ocr - the one region type where
   kraken is clearly beaten. It leads on body text, footnotes, section headers and both page
-  furniture types (page headers 0.91 vs dots.ocr's 0.29).
+  furniture types (page headers 0.95 vs dots.ocr's 0.29).
 
 Separately, 36 lines across the whole corpus were lost to polygonisation failures - kraken drops a
 line it cannot turn into a polygon rather than failing the page. That is 0.05% of lines, but it is
@@ -299,7 +299,7 @@ Same pinned benchmark, norm, scorer and post-processing version as the rest of t
 Combining all 24 scorecards leaves every earlier row's numbers unchanged. Provenance:
 `data/full-2026-08/provenance/unlimited-ocr2.json`.
 
-**baidu/Unlimited-OCR-2 (6th when added, 4th now; 0.0329).** The successor to Unlimited-OCR (15th when this row was
+**baidu/Unlimited-OCR-2 (6th when added, 5th now; 0.0330).** The successor to Unlimited-OCR (15th when this row was
 added, 17th now; 0.0604), released the same day, and the largest version-to-version gain on the
 board: the headline error falls by almost half and every volume improves. Conchologia drops from
 0.091 to 0.028 and the Latin volume from 0.185 to 0.118, still the hardest volume for this row, as
@@ -506,8 +506,8 @@ Catching them as well would move olmOCR-2 by about 0.0005 and dots.ocr by about 
 changing the top-three tie. A model that prints the two columns as interleaved plain lines gets no
 help: plain text carries no column structure to recover, and that is a reading-order error.
 
-The sections above describe each row as it was added, so the numbers they quote for that day are
-under norm `2026-07-20a`; this table and the headline are current. The ranks in this table are by
+The sections above describe each row as it was added (under norm `2026-07-20a`, or `2026-10-30a`
+for Falcon-OCR 1.5); only the headline table at the top is current. The ranks in this table are by
 CER reading, which ordered the board before it moved to CER all pages.
 
 ## Normalizer edge-case fixes (norm 2026-11-30a)
@@ -523,7 +523,7 @@ normalizer bugs surfaced in an audit and were fixed together under `norm 2026-11
   combining acute).
 - **Table regrouping guards:** `_group_major` requires the widest row width to be a majority of
   body rows (so one malformed wider row cannot shift every column's `step`), and `_pipe_tables`
-  requires a markdown separator row (`|---|---|`).
+  requires a markdown header separator row (`|---|---|`).
 - **Literal `U+FFFD` in hypotheses** is remapped before alignment when the reference also carries
   `U+FFFD`, preventing it from pairing with the GT wildcard at zero cost and distorting edit counts.
 - **Script classification** maps CJK ideographs (`"CJK"`) to `"han"` and stops classifying Hangul
@@ -532,10 +532,11 @@ normalizer bugs surfaced in an audit and were fixed together under `norm 2026-11
 **What moved.** Maximum `CER all pages` shift across all 27 rows is `0.0003` (`Falcon-OCR 1.5`:
 `0.0335 → 0.0338`). Clean models generally improved by `0.0001` (e.g. `chandra-ocr-2`:
 `0.0214 → 0.0213`, `dots.mocr`: `0.0330 → 0.0329`, `MiniCPM-OCR-1.0`: `0.0334 → 0.0333`) while
-verbatim models moved up by `0.0001–0.0003` because trailing dashes on running headers are no longer
-erased (`kraken`'s furniture recall also rose `0.8306 → 0.8606` because page numbers are no longer
-fused onto the first body word). One rank swap occurred well inside overlapping CIs: `dots.mocr`
-(`0.0329`) and `Unlimited-OCR-2` (`0.0330`) traded 4th and 5th.
+several verbatim models moved up by `0.0001–0.0003` because trailing dashes on running headers are
+no longer erased. On `kraken`, unspaced header dashes such as `148–\nmarginatis;` were previously
+fusing page numbers onto the first body word, so fixing de-hyphenation lifted its furniture recall
+from `0.8306` to `0.8606` (page headers `0.95`). One rank swap occurred well inside overlapping
+CIs: `dots.mocr` (`0.0329`) and `Unlimited-OCR-2` (`0.0330`) traded 4th and 5th.
 
 ## Caveats
 
