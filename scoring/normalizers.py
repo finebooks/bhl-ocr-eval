@@ -57,7 +57,8 @@ _PUNCT = re.compile(r"[^\w\s�]", re.UNICODE)  # keep U+FFFD: it marks a WORD a
 _QUOTES = {ord(c): "'" for c in "'’‘ʼ`´"}
 _QUOTES.update({ord(c): '"' for c in "“”"})
 _HYPHENS = {ord(c): "-" for c in "‐‑‒–—―"}
-_DEHYPH = re.compile(r"[-\u2010\u2011]\s*\n\s*")  # join line-end hyphenation (not em/en-dashes)
+_DASH_CLASS = r"\-\u2010\u2011\u2012\u2013\u2014\u2015"
+_DEHYPH = re.compile(r"(?<=\w)[-\u2010\u2011]\s*\n\s*")  # join line-end word hyphenation (not standalone dashes)
 # Invisible formatting codepoints carry no transcription. Deleted (not spaced) in the reading lane so
 # a soft-hyphenated or zero-width-joined GT word stays ONE token instead of fragmenting into two
 # recall targets no model could match. The diplomatic lane stays deliberately minimal and keeps them.
@@ -81,8 +82,8 @@ _MARKUP = [
     re.compile(r"\[\[\s*\d[\d,\s]*\]\]"),           # [[290, 20, 490, 45]] bbox arrays
     re.compile(rf"</?(?:{_HTML_TAGS})(?:\s[^>\n]{{0,80}})?\s*/?>", re.I),  # <b>T</b>, <td colspan=2>
     re.compile(r"^[ \t]*#{1,6}[ \t]+", re.M),       # markdown headings
-    re.compile(r"^[ \t]*[-*+][ \t]+", re.M),        # markdown list bullets
-    re.compile(r"^[ \t]*[-=_*]{3,}[ \t]*$", re.M),  # --- === horizontal rules / table separators
+    re.compile(rf"^[ \t]*(?:[{_DASH_CLASS}*+](?:[ \t]+|(?=\n)))+", re.M),  # leading list bullets / dashes
+    re.compile(rf"^[ \t]*[{_DASH_CLASS}=_*]{{3,}}[ \t]*$", re.M),  # --- === horizontal rules / table separators
     re.compile(r"\\[a-zA-Z]+\*?"),                  # \gamma \mathcal LaTeX macros
     re.compile(r"[`*|~{}$\\]"),                     # $x+y$ -> x+y; emphasis/table/residual LaTeX marks
 ]
@@ -270,11 +271,12 @@ def _diplomatic(t):
 
 def _reading(t):
     # NFKC folds ligatures/long-s/width variants; case-fold; unify quotes+hyphens; de-hyphenate.
-    # Fold acute accent `´` before NFKC (otherwise it decomposes to space + combining acute);
-    # keep full `_QUOTES` after NFKC so NFKC-emitted quotes (`U+0149`, `U+FF40`) stay idempotent.
-    # Drop invisibles and de-hyphenate before unifying dashes so line-end em/en-dashes don't merge words.
-    t = strip_markup(regroup_tables(t or "")).replace("´", "'")
-    t = unicodedata.normalize("NFKC", t).translate(_INVISIBLE).translate(_QUOTES)
+    # Fold acute accent `´` before NFKC (otherwise it decomposes to space + combining acute), and run
+    # NFKC + invisible strip before markup stripping so fullwidth pipes and dash bullets stay idempotent.
+    # De-hyphenate word-end hyphens before unifying dashes so line-end em/en-dashes don't merge words.
+    t = regroup_tables(t or "").replace("´", "'")
+    t = unicodedata.normalize("NFKC", t).translate(_INVISIBLE)
+    t = strip_markup(t).translate(_QUOTES)
     t = _DEHYPH.sub("", t).translate(_HYPHENS).casefold()
     return _WS.sub(" ", t).strip()
 

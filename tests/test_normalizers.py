@@ -338,7 +338,10 @@ def test_acute_quotes_fold_and_em_dash_at_line_end_does_not_merge_words():
     assert N.norm("word—\nnext", "reading") == "word- next"
     assert N.norm("word–\nnext", "reading") == "word- next"
     assert N.norm("recon‐\nnaissant", "reading") == "reconnaissant"
-    for sample in ("´hello´", "\u0149", "\uff40", "\u1fef"):
+    # Running-header dashes must be both dash-style symmetric and idempotent.
+    assert N.norm("— 348 —\nBody text", "reading") == N.norm("- 348 -\nBody text", "reading") == "348 - body text"
+    assert N.norm("—\nword", "reading") == N.norm("-\nword", "reading") == "word"
+    for sample in ("´hello´", "\u0149", "\uff40", "\u1fef", "—\nword", "— 348 —\nBody text", "———", "｜A｜"):
         once = N.norm(sample, "reading")
         assert N.norm(once, "reading") == once
 

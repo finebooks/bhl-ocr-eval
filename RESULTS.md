@@ -23,33 +23,33 @@ excluded from that row's other aggregates; or
 
 | Rank | Model | CER all pages | 95% CI | CER reading | 95% CI | Content CER | Sparse/blank CER | Recall | Loop % |
 |---:|---|---:|---|---:|---|---:|---:|---:|---:|
-| 1 | **datalab-to/chandra-ocr-2** (new) | 0.0213 | [0.0151, 0.0278] | 0.0213 | [0.0151, 0.0278] | 0.0184 | 3.13 | 0.9810 | 0.09 |
-| 2 | **lightonai/LightOnOCR-3-4B** (new) | 0.0307 | [0.0226, 0.0389] | 0.0246 | [0.0184, 0.0303] | 0.0225 | 2.28 | 0.9711 | 0.42 |
+| 1 | **datalab-to/chandra-ocr-2** (new) | 0.0213 | [0.0151, 0.0278] | 0.0213 | [0.0151, 0.0278] | 0.0184 | 3.14 | 0.9810 | 0.09 |
+| 2 | **lightonai/LightOnOCR-3-4B** (new) | 0.0307 | [0.0225, 0.0389] | 0.0246 | [0.0184, 0.0303] | 0.0225 | 2.28 | 0.9711 | 0.42 |
 | 3 | ATH-MaaS/OvisOCR2 | 0.0325 | [0.0246, 0.0390] | 0.0300 | [0.0232, 0.0356] | 0.0275 | 2.79 | 0.9614 | 2.54 |
-| 4 | rednote-hilab/dots.mocr | 0.0329 | [0.0137, 0.0531] | 0.0210 | [0.0136, 0.0281] | 0.0188 | 2.23 | 0.9837 | 0.88 |
-| 5 | **baidu/Unlimited-OCR-2** (new) | 0.0330 | [0.0258, 0.0419] | 0.0330 | [0.0258, 0.0419] | 0.0312 | 1.90 | 0.9675 | 0.14 |
+| 4 | **baidu/Unlimited-OCR-2** (new) | 0.0328 | [0.0258, 0.0415] | 0.0328 | [0.0258, 0.0415] | 0.0310 | 1.90 | 0.9675 | 0.14 |
+| 5 | rednote-hilab/dots.mocr | 0.0329 | [0.0137, 0.0532] | 0.0210 | [0.0136, 0.0281] | 0.0188 | 2.23 | 0.9837 | 0.88 |
 | 6 | **openbmb/MiniCPM-OCR-1.0** (new) | 0.0333 | [0.0151, 0.0468] | 0.0333 | [0.0151, 0.0468] | 0.0312 | 2.29 | 0.9634 | 0.00 |
-| 7 | **tiiuae/Falcon-OCR@v1.5** (new) | 0.0338 | [0.0255, 0.0432] | 0.0304 | [0.0242, 0.0372] | 0.0284 | 2.31 | 0.9713 | 0.88 |
-| 8 | kraken/PP-OCRv6-medium | 0.0340 | [0.0241, 0.0442] | 0.0340 | [0.0241, 0.0442] | 0.0318 | 2.35 | 0.9763 | 0.00 |
-| 9 | **datalab-to/surya-ocr-2.5** (new) | 0.0353 | [0.0299, 0.0419] | 0.0353 | [0.0299, 0.0419] | 0.0329 | 2.62 | 0.9672 | 0.00 |
-| 10 | allenai/olmOCR-2-7B-1025-FP8 | 0.0370 | [0.0128, 0.0543] | 0.0278 | [0.0121, 0.0439] | 0.0259 | 1.95 | 0.9573 | 0.55 |
-| 11 | **ATH-MaaS/OvisOCR3** (new) | 0.0380 | [0.0297, 0.0467] | 0.0375 | [0.0287, 0.0466] | 0.0277 | 10.38 | 0.9650 | 0.46 |
-| 12 | **lightonai/LightOnOCR-3-0.8B** (new) | 0.0439 | [0.0343, 0.0515] | 0.0365 | [0.0259, 0.0463] | 0.0339 | 2.80 | 0.9660 | 0.88 |
-| 13 | PaddlePaddle/PaddleOCR-VL-1.6 | 0.0479 | [0.0333, 0.0609] | 0.0394 | [0.0261, 0.0501] | 0.0369 | 2.69 | 0.9415 | 6.47 |
-| 14 | rednote-hilab/dots.ocr | 0.0482 | [0.0265, 0.0762] | 0.0223 | [0.0155, 0.0294] | 0.0207 | 1.79 | 0.9704 | 3.88 |
-| 15 | zai-org/GLM-OCR | 0.0527 | [0.0284, 0.0733] | 0.0490 | [0.0256, 0.0720] | 0.0235 | 26.91 | 0.9674 | 0.51 |
-| 16 | lightonai/LightOnOCR-2-1B | 0.0557 | [0.0351, 0.0854] | 0.0409 | [0.0248, 0.0569] | 0.0271 | 15.78 | 0.9688 | 2.08 |
-| 17 | baidu/Unlimited-OCR | 0.0576 | [0.0328, 0.0772] | 0.0575 | [0.0328, 0.0772] | 0.0422 | 16.18 | 0.9537 | 0.46 |
-| 18 | **nvidia/Nemotron-3.5-Parse** (new) | 0.0582 | [0.0485, 0.0680] | 0.0575 | [0.0478, 0.0676] | 0.0444 | 13.87 | 0.9202 | 6.56 |
-| 19 | **datalab-to/indra-ocr** (new) | 0.0620 | [0.0256, 0.0989] | 0.0620 | [0.0256, 0.0989] | 0.0599 | 2.29 | 0.9493 | 0.00 |
-| 20 | tesseract-5 | 0.0644 | [0.0422, 0.0798] | 0.0644 | [0.0422, 0.0798] | 0.0592 | 5.49 | 0.9210 | 0.00 |
-| 21 | deepseek-ai/DeepSeek-OCR-2 | 0.0663 | [0.0449, 0.0951] | 0.0613 | [0.0448, 0.0832] | 0.0594 | 2.09 | 0.9262 | 0.32 |
-| 22 | baidu/Qianfan-OCR | 0.0669 | [0.0397, 0.0937] | 0.0574 | [0.0311, 0.0876] | 0.0403 | 17.88 | 0.9540 | 1.06 |
-| 23 | deepseek-ai/DeepSeek-OCR | 0.0676 | [0.0471, 0.0840] | 0.0615 | [0.0467, 0.0751] | 0.0588 | 2.96 | 0.9206 | 0.55 |
-| 24 | Qwen/Qwen3.5-9B | 0.0703 | [0.0401, 0.0948] | 0.0498 | [0.0286, 0.0758] | 0.0305 | 19.97 | 0.9587 | 1.52 |
+| 7 | **tiiuae/Falcon-OCR@v1.5** (new) | 0.0335 | [0.0254, 0.0425] | 0.0301 | [0.0241, 0.0365] | 0.0281 | 2.31 | 0.9713 | 0.88 |
+| 8 | kraken/PP-OCRv6-medium | 0.0338 | [0.0238, 0.0442] | 0.0338 | [0.0238, 0.0442] | 0.0316 | 2.34 | 0.9763 | 0.00 |
+| 9 | **datalab-to/surya-ocr-2.5** (new) | 0.0350 | [0.0299, 0.0412] | 0.0350 | [0.0299, 0.0412] | 0.0326 | 2.62 | 0.9672 | 0.00 |
+| 10 | allenai/olmOCR-2-7B-1025-FP8 | 0.0370 | [0.0128, 0.0543] | 0.0278 | [0.0121, 0.0439] | 0.0259 | 1.96 | 0.9573 | 0.55 |
+| 11 | **ATH-MaaS/OvisOCR3** (new) | 0.0377 | [0.0291, 0.0467] | 0.0373 | [0.0280, 0.0466] | 0.0275 | 10.38 | 0.9650 | 0.46 |
+| 12 | **lightonai/LightOnOCR-3-0.8B** (new) | 0.0437 | [0.0343, 0.0514] | 0.0364 | [0.0259, 0.0463] | 0.0337 | 2.80 | 0.9660 | 0.88 |
+| 13 | PaddlePaddle/PaddleOCR-VL-1.6 | 0.0476 | [0.0332, 0.0606] | 0.0392 | [0.0258, 0.0499] | 0.0366 | 2.69 | 0.9415 | 6.47 |
+| 14 | rednote-hilab/dots.ocr | 0.0483 | [0.0265, 0.0762] | 0.0223 | [0.0155, 0.0294] | 0.0207 | 1.79 | 0.9704 | 3.88 |
+| 15 | zai-org/GLM-OCR | 0.0527 | [0.0284, 0.0733] | 0.0491 | [0.0256, 0.0720] | 0.0235 | 26.93 | 0.9674 | 0.51 |
+| 16 | lightonai/LightOnOCR-2-1B | 0.0556 | [0.0350, 0.0854] | 0.0407 | [0.0247, 0.0569] | 0.0270 | 15.79 | 0.9688 | 2.08 |
+| 17 | baidu/Unlimited-OCR | 0.0575 | [0.0327, 0.0772] | 0.0575 | [0.0327, 0.0772] | 0.0422 | 16.19 | 0.9537 | 0.46 |
+| 18 | **nvidia/Nemotron-3.5-Parse** (new) | 0.0584 | [0.0485, 0.0682] | 0.0577 | [0.0478, 0.0676] | 0.0446 | 13.88 | 0.9202 | 6.56 |
+| 19 | **datalab-to/indra-ocr** (new) | 0.0620 | [0.0256, 0.0989] | 0.0620 | [0.0256, 0.0989] | 0.0599 | 2.30 | 0.9493 | 0.00 |
+| 20 | tesseract-5 | 0.0642 | [0.0421, 0.0794] | 0.0642 | [0.0421, 0.0794] | 0.0590 | 5.51 | 0.9210 | 0.00 |
+| 21 | deepseek-ai/DeepSeek-OCR-2 | 0.0663 | [0.0450, 0.0951] | 0.0613 | [0.0449, 0.0832] | 0.0594 | 2.09 | 0.9262 | 0.32 |
+| 22 | baidu/Qianfan-OCR | 0.0669 | [0.0397, 0.0937] | 0.0574 | [0.0311, 0.0876] | 0.0403 | 17.89 | 0.9540 | 1.06 |
+| 23 | deepseek-ai/DeepSeek-OCR | 0.0676 | [0.0471, 0.0840] | 0.0615 | [0.0466, 0.0751] | 0.0588 | 2.96 | 0.9206 | 0.55 |
+| 24 | Qwen/Qwen3.5-9B | 0.0704 | [0.0402, 0.0949] | 0.0499 | [0.0287, 0.0759] | 0.0306 | 19.98 | 0.9587 | 1.52 |
 | 25 | **SoMarkAI/OXR-1.0** (new) | 0.1104 | [0.0330, 0.1762] | 0.1104 | [0.0330, 0.1762] | 0.1085 | 2.11 | 0.9551 | 0.00 |
-| 26 | ds4sd/SmolDocling-256M-preview | 0.1251 | [0.0690, 0.1718] | 0.0660 | [0.0342, 0.1007] | 0.0648 | 1.21 | 0.8892 | 5.22 |
-| 27 | tiiuae/Falcon-OCR | 0.1384 | [0.0891, 0.1835] | 0.1384 | [0.0891, 0.1835] | 0.1123 | 27.64 | 0.9564 | 0.00 |
+| 26 | ds4sd/SmolDocling-256M-preview | 0.1252 | [0.0690, 0.1719] | 0.0661 | [0.0342, 0.1007] | 0.0649 | 1.21 | 0.8892 | 5.22 |
+| 27 | tiiuae/Falcon-OCR | 0.1383 | [0.0891, 0.1835] | 0.1383 | [0.0891, 0.1835] | 0.1123 | 27.66 | 0.9564 | 0.00 |
 
 The board is ranked on CER all pages: the reading-lane CER over all 2,165 pages, where a looped page
 is scored as if the model returned nothing (its whole reference text is missed, and none of the
@@ -76,10 +76,10 @@ Read Loop % alongside CER, never on its own.
   a loop on a page with no reference text costs nothing in CER all pages — read it alongside CER,
   never alone.
 - **Sparse CER** is where models diverge most: strong content OCR can coexist with runaway
-  hallucination on near-empty pages (compare GLM-OCR's 0.0235 content vs 26.91 sparse). If your
+  hallucination on near-empty pages (compare GLM-OCR's 0.0235 content vs 26.93 sparse). If your
   collection has plates and blanks — most real collections do — weight this column.
 - **The two CER lanes** separate formatting from misreading: *reading* folds long-s, case and
-  ligatures; *diplomatic* keeps them. A wide gap (LightOnOCR-2: 0.0864 dip / 0.0409 read) means
+  ligatures; *diplomatic* keeps them. A wide gap (LightOnOCR-2: 0.0864 dip / 0.0407 read) means
   normalization choices, not reading errors.
 - **Reads is a policy, not a quality**: whether a model transcribes page furniture (running heads,
   page numbers). Body-only CER compares against body GT, so verbatim models pay a small insertion
@@ -102,7 +102,7 @@ confidence interval overlapping most of the top ten. Three things about it are w
 **It wins the diplomatic lane outright.** CER diplomatic 0.0405, against 0.0503 for the next best
 (dots.mocr) and 0.0560 for dots.ocr. The two lanes differ in whether
 long-s, ligatures and case are folded before scoring, so diplomatic divided by reading measures
-how much of a model's reading-lane score depends on that folding. kraken's is 1.19x (0.0405/0.0340);
+how much of a model's reading-lane score depends on that folding. kraken's is 1.20x (0.0405/0.0338);
 dots.ocr's is 2.51x (0.0560/0.0223) — more than half of its reading-lane score is the fold. The
 generative models partly win the reading lane by modernising orthography as they read, and on a
 board about historical print the diplomatic column is the one that says who transcribed the page
@@ -299,8 +299,8 @@ Same pinned benchmark, norm, scorer and post-processing version as the rest of t
 Combining all 24 scorecards leaves every earlier row's numbers unchanged. Provenance:
 `data/full-2026-08/provenance/unlimited-ocr2.json`.
 
-**baidu/Unlimited-OCR-2 (6th when added, 5th now; 0.0330).** The successor to Unlimited-OCR (15th when this row was
-added, 17th now; 0.0604), released the same day, and the largest version-to-version gain on the
+**baidu/Unlimited-OCR-2 (6th when added, 4th now; 0.0328).** The successor to Unlimited-OCR (15th when this row was
+added, 17th now; 0.0575), released the same day, and the largest version-to-version gain on the
 board: the headline error falls by almost half and every volume improves. Conchologia drops from
 0.091 to 0.028 and the Latin volume from 0.185 to 0.118, still the hardest volume for this row, as
 for most. The other change is on sparse/blank pages: 1.90 against v1's 16.19, the third-lowest on
@@ -515,12 +515,15 @@ CER reading, which ordered the board before it moved to CER all pages.
 Re-scored 2026-11-30 from the cached outputs of all 27 rows; no model was re-run. Five small
 normalizer bugs surfaced in an audit and were fixed together under `norm 2026-11-30a`:
 
-- **Line-end em/en-dashes no longer merge words.** Previously `_HYPHENS` mapped `–`/`—` to `-`
-  before de-hyphenation, so `word—\nnext` became `wordnext` (deleting dashes in ~71 GT body pages
-  and on ~400 verbatim running headers such as `— 348 —\n`). De-hyphenation now runs before dash
-  unification and matches hyphens (`-`, `‐`, `‑`) only.
+- **Line-end em/en-dashes no longer merge words, and leading dashes are dash-style symmetric.**
+  Previously `_HYPHENS` mapped `–`/`—` to `-` before de-hyphenation, so `word—\nnext` became
+  `wordnext`, and markdown bullet stripping only matched ASCII `-` (so `— 348 —\nBody` and
+  `- 348 -\nBody` normalized differently and were not idempotent). De-hyphenation now runs before
+  dash unification and matches word-end hyphens (`(?<=\w)[-\u2010\u2011]`) only; leading list-bullet
+  and horizontal-rule stripping match all dash variants, and NFKC + invisible-char removal run
+  before markup stripping (which also makes fullwidth pipes like `｜A｜` idempotent).
 - **Acute quotes fold before NFKC** (`´hello´` → `'hello'` rather than decomposing `´` into a
-  combining acute).
+  combining acute), while `_QUOTES` remains after NFKC so NFKC-emitted quotes stay idempotent.
 - **Table regrouping guards:** `_group_major` requires the widest row width to be a majority of
   body rows (so one malformed wider row cannot shift every column's `step`), and `_pipe_tables`
   requires a markdown header separator row (`|---|---|`).
@@ -529,14 +532,14 @@ normalizer bugs surfaced in an audit and were fixed together under `norm 2026-11
 - **Script classification** maps CJK ideographs (`"CJK"`) to `"han"` and stops classifying Hangul
   as `"han"`.
 
-**What moved.** Maximum `CER all pages` shift across all 27 rows is `0.0003` (`Falcon-OCR 1.5`:
-`0.0335 → 0.0338`). Clean models generally improved by `0.0001` (e.g. `chandra-ocr-2`:
-`0.0214 → 0.0213`, `dots.mocr`: `0.0330 → 0.0329`, `MiniCPM-OCR-1.0`: `0.0334 → 0.0333`) while
-several verbatim models moved up by `0.0001–0.0003` because trailing dashes on running headers are
-no longer erased. On `kraken`, unspaced header dashes such as `148–\nmarginatis;` were previously
-fusing page numbers onto the first body word, so fixing de-hyphenation lifted its furniture recall
-from `0.8306` to `0.8606` (page headers `0.95`). One rank swap occurred well inside overlapping
-CIs: `dots.mocr` (`0.0329`) and `Unlimited-OCR-2` (`0.0330`) traded 4th and 5th.
+**What moved.** Zero rank changes across all 27 rows, and maximum `CER all pages` shift is `0.0002`
+(`Nemotron-3.5-Parse`: `0.0582 → 0.0584`). Thirteen rows improved by `0.0001` (including
+`chandra-ocr-2`: `0.0214 → 0.0213`, `Unlimited-OCR-2`: `0.0329 → 0.0328`, `dots.mocr`:
+`0.0330 → 0.0329`, `MiniCPM-OCR-1.0`: `0.0334 → 0.0333`, `Surya OCR 2.5`: `0.0351 → 0.0350`), and
+only two rows moved up (`OvisOCR2` `+0.0001`, `Nemotron-3.5-Parse` `+0.0002`). On `kraken`,
+unspaced header dashes such as `148–\nmarginatis;` were previously fusing page numbers onto the
+first body word, so fixing de-hyphenation lifted its furniture recall from `0.8306` to `0.8601`
+(page headers `0.95`).
 
 ## Caveats
 
