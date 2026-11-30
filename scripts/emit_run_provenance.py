@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # dependencies = ["huggingface-hub", "pandas", "pyarrow"]
 # ///
 """Generate one run-provenance JSON per model from the driver's own SERVING dict.
@@ -33,20 +33,15 @@ import ast
 import hashlib
 import json
 import pathlib
+import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+MODELS_PATH = ROOT / "models.toml"
 
-# Rows whose producer is not a saturate driver: the model runs in-process rather than behind an
-# HTTP endpoint a pump can drive. The value is the driver filename, for the rows where it is not
-# simply `<slug>-port.py`.
-#
-# Membership also decides how the `producer` line reads. That line used to say "via saturate" for
-# every row including tesseract, which was untrue and exactly the kind of quiet drift between the
-# record and the run that this script exists to prevent — the whole file is generated so that no
-# claim in it can be a typo. A row here is described as in-process instead.
-NON_SATURATE = {"tesseract": "tesseract-port.py", "kraken-ppocrv6": "kraken-ppocrv6-port.py"}
-# In-process drivers whose row slug already matches `<slug>-port.py`.
-IN_PROCESS_DRIVERS = {"indra-ocr-port.py", "minicpm-ocr-port.py", "surya-ocr25-port.py"}
+
+def _models_by_slug(path: pathlib.Path = MODELS_PATH) -> dict[str, dict]:
+    raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    return {entry["slug"]: entry for entry in raw.values() if "slug" in entry}
 
 
 def _eval_const(node, env):
@@ -138,7 +133,9 @@ def _driver_prompt(driver: pathlib.Path, serving):
 
 
 def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=None, run_dir=None):
-    driver_name = driver_name or NON_SATURATE.get(slug, f"{slug}-port.py")
+    by_slug = _models_by_slug()
+    entry = by_slug.get(slug, {})
+    driver_name = driver_name or entry.get("driver") or f"{slug}-port.py"
     driver = ROOT / "drivers" / driver_name
     serving = literal_from_module(driver, "SERVING") if driver.exists() else None
     prompt = _driver_prompt(driver, serving)
@@ -148,7 +145,7 @@ def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=Non
     if serving is not None and serving.get("model", model) is None:
         serving = {**serving, "model": model}
 
-    in_process = slug in NON_SATURATE or driver_name in IN_PROCESS_DRIVERS
+    in_process = bool(entry.get("in_process", False))
     mechanism = "in-process (no saturate pump)" if in_process else "via saturate"
     record = {
         "producer": f"bhl-ocr-eval drivers/{driver_name} {mechanism} on HF Jobs",

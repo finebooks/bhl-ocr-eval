@@ -1,0 +1,264 @@
+# Single source of truth for per-model metadata: display info, measured parameter counts,
+# Hub repo / pipeline identity, and driver wiring.
+#
+# Not part of the frozen scoring core (`scoring/`): scoring stays completely model-agnostic.
+# Read by `scripts/bake_leaderboard.py` and `scripts/emit_run_provenance.py`.
+#
+# Parameter counts (`params`, in billions) are MEASURED from each repo's safetensors index
+# (all weights, vision towers and projectors included), not taken from the model's name:
+#
+#   from huggingface_hub import get_safetensors_metadata
+#   sum(get_safetensors_metadata(model_id).parameter_count.values()) / 1e9
+#
+# Two names mislead badly enough to note: GLM-OCR is 1.33B (widely listed as 0.9B), and
+# olmOCR-2-7B is 8.29B once its vision tower is counted.
+#
+# No router-served entries: six models scored via the Inference Providers router were held out
+# on 2026-08-03 because provider, quantization and serving config were unrecorded.
+#
+# Schema (keyed by the board / scorecard `model` ID):
+#   display     short board display name (required)
+#   type        one of "VLM", "specialist", "classical" (required; matches board filter vocabulary)
+#   params      measured parameter count in billions (omit when not comparable / no safetensors)
+#   slug        row slug used in data/*/consolidated/<slug>.parquet & provenance/<slug>.json
+#   driver      filename under drivers/ (omitted for held-out entries not yet on the board)
+#   in_process  true when the driver runs in-process rather than behind a saturate HTTP pump
+#   token_cap   output token cap for producers that report tokens without finish_reason
+#   repo        Hub repo ID when the board key differs from the Hub repo (e.g. `@v1.5`)
+#   pipeline    non-Hub or multi-component pipeline description (sets board `repo` to null)
+
+["ATH-MaaS/OvisOCR2"]
+display = "OvisOCR2"
+type = "specialist"
+params = 0.853
+slug = "ovis-ocr2"
+driver = "ovis-ocr2-port.py"
+
+# Added 2026-10-26: 852,985,920 (BF16), identical to OvisOCR2.
+["ATH-MaaS/OvisOCR3"]
+display = "OvisOCR3"
+type = "specialist"
+params = 0.853
+slug = "ovis-ocr3"
+driver = "ovis-ocr3-port.py"
+
+["PaddlePaddle/PaddleOCR-VL-1.6"]
+display = "PaddleOCR-VL-1.6"
+type = "specialist"
+params = 0.959
+slug = "paddleocr-vl-16"
+driver = "paddleocr-vl-16-port.py"
+
+# Held for v1.1: detection + recognition pair, not a single Hub checkpoint.
+["PaddlePaddle/PP-OCRv6_medium"]
+display = "PP-OCRv6"
+type = "classical"
+["PaddlePaddle/PP-OCRv6_medium".pipeline]
+det = "PaddlePaddle/PP-OCRv6_medium_det"
+rec = "PaddlePaddle/PP-OCRv6_medium_rec"
+
+# The only generalist VLM on the board. Type is "VLM" (not "generalist"): matches CATCOL/filter.
+["Qwen/Qwen3.5-9B"]
+display = "Qwen3.5-9B"
+type = "VLM"
+params = 9.653
+slug = "qwen35-9b"
+driver = "qwen35-9b-port.py"
+
+# Added 2026-10-26: 1,534,378,216 (BF16) for the recognition VLM (card says 1.3B).
+# The D-FINE layout model ships as a 78.8 MB .pth with no safetensors header and is not counted.
+["SoMarkAI/OXR-1.0"]
+display = "OXR-1.0"
+type = "specialist"
+params = 1.534
+slug = "oxr"
+driver = "oxr-port.py"
+
+["allenai/olmOCR-2-7B-1025-FP8"]
+display = "olmOCR-2"
+type = "specialist"
+params = 8.294
+slug = "olmocr2"
+driver = "olmocr2-port.py"
+
+["baidu/Qianfan-OCR"]
+display = "Qianfan-OCR"
+type = "specialist"
+params = 4.741
+slug = "qianfan-ocr"
+driver = "qianfan-ocr-port.py"
+
+# Byte-identical param count to DeepSeek-OCR (3.336B) and ships the same NGram anti-repetition
+# processor pattern — treat the two as architecturally related rather than independent points.
+["baidu/Unlimited-OCR"]
+display = "Unlimited-OCR"
+type = "specialist"
+params = 3.336
+slug = "unlimited-ocr"
+driver = "unlimited-ocr-port.py"
+
+# Added 2026-10-27: 3,343,978,240 (BF16) at 9cf077c (card calls it 3B MoE with ~0.5B active;
+# the board counts total parameters, as for every other row).
+["baidu/Unlimited-OCR-2"]
+display = "Unlimited-OCR-2"
+type = "specialist"
+params = 3.344
+slug = "unlimited-ocr2"
+driver = "unlimited-ocr2-port.py"
+
+["datalab-to/chandra-ocr-2"]
+display = "Chandra-OCR-2"
+type = "specialist"
+params = 5.296
+slug = "chandra-ocr2"
+driver = "chandra-ocr2-port.py"
+
+# CPU pipeline of small ONNX models. 0.00125B is the repo's one safetensors file (1,250,566
+# params, the main Latin recogniser); the vendor puts the whole default ONNX set at 7.3M.
+# Type "classical": line recognisers behind a layout pipeline, not a generative page model.
+["datalab-to/indra-ocr"]
+display = "Indra OCR"
+type = "classical"
+params = 0.00125
+slug = "indra-ocr"
+driver = "indra-ocr-port.py"
+in_process = true
+
+# Held for v1.1.
+["datalab-to/surya-ocr-2"]
+display = "surya-ocr-2"
+type = "specialist"
+params = 0.686
+
+# Added 2026-10-30: 689,356,864 (BF16) at 00c843e. One VLM does layout and OCR; the package's
+# separate text-line detector is not used on the full-page path.
+["datalab-to/surya-ocr-2.5"]
+display = "Surya OCR 2.5"
+type = "specialist"
+params = 0.689
+slug = "surya-ocr25"
+driver = "surya-ocr25-port.py"
+in_process = true
+
+["deepseek-ai/DeepSeek-OCR"]
+display = "DeepSeek-OCR"
+type = "specialist"
+params = 3.336
+slug = "deepseek-ocr"
+driver = "deepseek-ocr-port.py"
+
+["deepseek-ai/DeepSeek-OCR-2"]
+display = "DeepSeek-OCR-2"
+type = "specialist"
+params = 3.389
+slug = "deepseek-ocr2"
+driver = "deepseek-ocr2-port.py"
+
+["ds4sd/SmolDocling-256M-preview"]
+display = "SmolDocling"
+type = "specialist"
+params = 0.256
+slug = "smoldocling"
+driver = "smoldocling-port.py"
+
+# kraken's PP-OCRv6 (Benjamin Kiessling's from-scratch retrain on historical ATR corpora —
+# distinct from Baidu's PaddlePaddle/PP-OCRv6_medium above). 0.0159B is the recogniser
+# (15,920,372 params from safetensors); excludes kraken's bundled blla segmenter.
+["kraken/PP-OCRv6-medium"]
+display = "kraken PP-OCRv6"
+type = "classical"
+params = 0.0159
+slug = "kraken-ppocrv6"
+driver = "kraken-ppocrv6-port.py"
+in_process = true
+["kraken/PP-OCRv6-medium".pipeline]
+seg = "kraken blla — bundled with kraken, pinned by the kraken commit"
+rec = "doi:10.5281/zenodo.21788410 — PP-OCRv6 medium"
+
+["lightonai/LightOnOCR-2-1B"]
+display = "LightOnOCR-2"
+type = "specialist"
+params = 1.006
+slug = "lighton-ocr2"
+driver = "lighton-ocr2-port.py"
+
+["lightonai/LightOnOCR-3-0.8B"]
+display = "LightOnOCR-3-0.8B"
+type = "specialist"
+params = 0.853
+slug = "lighton-ocr3-0.8b"
+driver = "lighton-ocr3-port.py"
+
+["lightonai/LightOnOCR-3-4B"]
+display = "LightOnOCR-3-4B"
+type = "specialist"
+params = 4.539
+slug = "lighton-ocr3-4b"
+driver = "lighton-ocr3-port.py"
+
+# Added 2026-10-25: 630,800,504 in the header (F32), including the one MTP head
+# (card states 630,800,496 trainable).
+["nvidia/Nemotron-3.5-Parse"]
+display = "Nemotron-3.5-Parse"
+type = "specialist"
+params = 0.631
+slug = "nemotron-parse-35"
+driver = "nemotron-parse-35-port.py"
+
+# Added 2026-10-28: 1,300,434,160 (BF16) at a59a4ac. PP-DocLayoutV3 (Paddle format) and the
+# DSpark draft model are not counted, as for OXR-1.0's D-FINE.
+["openbmb/MiniCPM-OCR-1.0"]
+display = "MiniCPM-OCR-1.0"
+type = "specialist"
+params = 1.300
+slug = "minicpm-ocr"
+driver = "minicpm-ocr-port.py"
+in_process = true
+
+["rednote-hilab/dots.mocr"]
+display = "dots.mocr"
+type = "specialist"
+params = 3.039
+slug = "dots-mocr"
+driver = "dots-mocr-port.py"
+
+["rednote-hilab/dots.ocr"]
+display = "dots.ocr"
+type = "specialist"
+params = 3.039
+slug = "dots-ocr"
+driver = "dots-ocr-port.py"
+
+["tesseract-5"]
+display = "Tesseract 5"
+type = "classical"
+slug = "tesseract"
+driver = "tesseract-port.py"
+in_process = true
+["tesseract-5".pipeline]
+engine = "tesseract 5 — CPU binary, no Hub repo"
+
+["tiiuae/Falcon-OCR"]
+display = "Falcon-OCR (v1)"
+type = "specialist"
+params = 0.3
+slug = "falcon-ocr"
+driver = "falcon-ocr-port.py"
+
+# Different weights published under the same repo id on 2026-09-11; `repo` maps the versioned
+# board key back to the Hub repo. Pipeline reports completion tokens without finish_reason.
+["tiiuae/Falcon-OCR@v1.5"]
+display = "Falcon-OCR 1.5"
+type = "specialist"
+params = 0.3
+repo = "tiiuae/Falcon-OCR"
+slug = "falcon-ocr-15"
+driver = "falcon-ocr-15-port.py"
+token_cap = 8192
+
+["zai-org/GLM-OCR"]
+display = "GLM-OCR"
+type = "specialist"
+params = 1.325
+slug = "glm-ocr"
+driver = "glm-ocr-port.py"
