@@ -213,7 +213,7 @@
         <th class="sortable" data-k="sparse_cer">Sparse <span class="info" tabindex="0" data-tip="CER · reading over the 428 <b>sparse/blank</b> pages — plates, blanks, near-empty pages. Values ≫1 mean the model hallucinates text where there is almost none. This stratum is where models diverge most.">i</span> <span class="ar">▾</span></th>
         <th class="sortable" data-k="recall">Recall <span class="info" tabindex="0" data-tip="Fraction of body ground-truth words present in the output — alignment-free and format-immune. Read co-equally with CER (a model can read more yet align worse). <b>Higher is better</b>.">i</span> <span class="ar">▾</span></th>
         <th class="sortable" data-k="overx">Over-x <span class="info" tabindex="0" data-tip="Over-extraction — fraction of output tokens absent from the full ground truth. Flags hallucinated / boilerplate text; scored against full text so faithful furniture is not charged as junk. <b>Lower is better</b>.">i</span> <span class="ar">▾</span></th>
-        <th class="l" data-k="furn">Reads <span class="info" tabindex="0" data-tip="Does the model transcribe page <b>furniture</b> — running heads, page numbers, catch-words? This is a <b>policy</b>, not accuracy: the body-only CER neither rewards nor penalises it. &nbsp;<b>verbatim</b> keeps furniture · <b>clean</b> drops it · <b>mixed</b> some.">i</span></th>
+        <th class="l" data-k="furn">Reads <span class="info" tabindex="0" data-tip="Does the model transcribe page <b>furniture</b> — running heads, page numbers, catch-words? This is a <b>policy</b>, not accuracy: body-only CER counts emitted furniture as insertions, while Over-x scores against full text so faithful furniture is not charged as junk. &nbsp;<b>verbatim</b> keeps furniture · <b>clean</b> drops it · <b>mixed</b> some.">i</span></th>
       </tr></thead>
       <tbody id="body"></tbody>
     </table>
@@ -241,7 +241,9 @@
       <li><b>CER · reading</b> folds long-s/case/ligatures (reading ability); <b>CER · dip</b> keeps them
       (diplomatic fidelity). <b>Recall</b> is format-immune coverage, read co-equally with CER.</li>
       <li><b>Reads</b> is a <i>policy</i>, not a quality score: whether a model emits page furniture
-      (running heads, page numbers). The body-only headline neither rewards nor penalizes it.</li>
+      (running heads, page numbers). Body-only CER compares against body GT, so verbatim models pay a
+      small insertion cost for furniture (while Over-x scores against full text so faithful furniture is
+      not charged as junk).</li>
       <li><b>Params are measured, not quoted.</b> Every weight in the model repo's safetensors index,
       summed across dtypes, so vision towers count. Names mislead: GLM-OCR is <b>1.33B</b>, not the
       0.9B it is usually listed as, and olmOCR-2-<b>7B</b> is <b>8.29B</b>. Classical engines
@@ -275,8 +277,8 @@ const POL_DESC={verbatim:"<b>Verbatim</b> — emits page furniture (running head
                 clean:"<b>Clean</b> — drops furniture; transcribes the body only.",
                 mixed:"<b>Mixed</b> — emits some furniture, drops some."};
 const tipFor=(pol,furn)=>`${POL_DESC[pol]}<br>furniture recall ${pf(furn)} — a policy, not a quality score.`;
-const pf=v=>v.toFixed(3).replace(/^0/,"");           // .038
-const fm=v=>v==null?"—":pf(v);                       // null-safe (missing stratum, classical rows)
+const pf=v=>v==null?"—":v.toFixed(3).replace(/^0/,""); // .038 (null-safe)
+const fm=pf;                                           // alias kept for readability
 const lp=v=>v==null?"—":(v*100).toFixed(2)+"%";      // loop rate as a percentage
 const sizeBucket=p=> p==null?"":p<=1?"s":p<=10?"m":"l";
 
@@ -472,7 +474,7 @@ document.querySelectorAll("thead th.sortable").forEach(th=>th.addEventListener("
   document.addEventListener("focusout",()=>hide());
 })();
 const exNote=document.getElementById("excludedNote");
-if(EXCLUDED.length){exNote.innerHTML=`<b>Excluded (emergent, not denylist):</b> ${EXCLUDED.map(e=>`${e.name} (${e.err}/${e.n} pages errored)`).join(" · ")} — every page errored, so no score exists.`;}
+if(EXCLUDED.length){const exReason=e=>e.err?`${e.err}/${e.submitted??(e.n+e.err)} pages errored`:e.missing?`${e.missing} pages missing`:`ineligible`;exNote.innerHTML=`<b>Excluded (emergent, not denylist):</b> ${EXCLUDED.map(e=>`${e.name} (${exReason(e)})`).join(" · ")} — ineligible under fail-closed scoring.`;}
 else{exNote.remove();}
 /* the loop% selection-bias caveat, computed from the data so it cannot go stale */
 (function(){

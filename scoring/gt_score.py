@@ -29,7 +29,7 @@ TRUNCATION_SENTINEL_PREFIX = "__ERR__FinishReason"
 
 
 def is_truncated(text) -> bool:
-    """True when a producer sealed this page as a token-cap truncation."""
+    """True when a producer sealed this page as a non-stop finish (token-cap loop, filter, ...)."""
     return isinstance(text, str) and text.startswith(TRUNCATION_SENTINEL_PREFIX)
 DEFAULT_SAMPLE_STRATUM_THRESHOLD = 80
 SAMPLE_STRATA = ("content", "sparse_blank")

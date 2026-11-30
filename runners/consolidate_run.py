@@ -54,7 +54,7 @@ def _read_parts(run: str):
     """All `part-*.parquet` under a run prefix -> one DataFrame. Local dir or hf:// URI."""
     import pandas as pd
 
-    if run.startswith(("hf://", "s3://", "gs://")):
+    if run.startswith("hf://"):
         from huggingface_hub import HfFileSystem
 
         fs = HfFileSystem()
@@ -66,6 +66,8 @@ def _read_parts(run: str):
             with fs.open(p, "rb") as fh:
                 frames.append(pd.read_parquet(fh))
         return pd.concat(frames, ignore_index=True), len(paths)
+    if "://" in run:
+        raise SystemExit(f"unsupported URI scheme for --run: {run!r} (only local paths and hf:// are supported)")
 
     directory = pathlib.Path(run)
     paths = sorted(directory.glob("part-*.parquet")) if directory.is_dir() else [directory]
@@ -88,7 +90,7 @@ def consolidate(frame, *, id_col, key_col, raw_col, error_col, finish_col, expec
     if key_col in frame.columns and key_col != id_col:
         raise SystemExit(f"input already has a {key_col!r} column as well as {id_col!r}; "
                          "refusing to guess which one scoring should join on")
-    frame = frame.rename(columns={id_col: key_col})
+    frame = frame.rename(columns={id_col: key_col}).reset_index(drop=True)
 
     superseded = 0
     if frame[key_col].duplicated().any():
@@ -98,7 +100,7 @@ def consolidate(frame, *, id_col, key_col, raw_col, error_col, finish_col, expec
         # for the same id. Two successful rows for one id is not a retry — it is two runs
         # blended into one prefix, which is the exact corruption the new-prefix rule exists
         # to prevent, so that still refuses.
-        is_err_row = frame[raw_col].isna() if raw_col in frame.columns else pd.Series(False, index=frame.index)
+        is_err_row = frame[raw_col].isna() if raw_col in frame.columns else pd.Series(True, index=frame.index)
         if error_col in frame.columns:
             is_err_row = is_err_row | frame[error_col].notna()
         dup_ids = frame.loc[frame[key_col].duplicated(keep=False), key_col].unique()
@@ -120,6 +122,8 @@ def consolidate(frame, *, id_col, key_col, raw_col, error_col, finish_col, expec
     errors = frame[error_col] if error_col in frame.columns else pd.Series([None] * len(frame))
     finish = frame[finish_col] if finish_col in frame.columns else pd.Series([None] * len(frame))
     if token_cap is not None:
+        if token_cap <= 0:
+            raise SystemExit(f"--token-cap must be positive, got {token_cap}")
         # A producer that reports no finish_reason but does report the output token count (a
         # vendor pipeline). A row that used the whole budget hit the cap, which is what
         # finish_reason == "length" means; without this its runaway text is scored as a
@@ -132,11 +136,11 @@ def consolidate(frame, *, id_col, key_col, raw_col, error_col, finish_col, expec
         finish = finish.astype(object).where(finish.notna() | ~at_cap, "length")
 
     # 1. producer errors: no `raw` key at all -> parquet null. Seal with the recorded reason.
-    is_err = raw.isna() | errors.notna()
-    # 2. truncation: DESIGN.md's rule, applied to rows that DID return text.
-    is_trunc = (~is_err) & finish.notna() & (finish != "stop")
+    is_err = (raw.isna() | errors.notna()).fillna(False).astype(bool)
+    # 2. truncation: DESIGN.md's rule (any non-stop finish reason on rows that returned text).
+    is_trunc = ((~is_err) & finish.notna() & (finish != "stop")).fillna(False).astype(bool)
 
-    sealed = raw.copy()
+    sealed = raw.astype(object).copy()
     sealed[is_err] = [f"{ERROR_PREFIX}Producer:{e if pd.notna(e) else 'missing raw'}"
                       for e in errors[is_err]]
     sealed[is_trunc] = [f"{ERROR_PREFIX}FinishReason:{f}" for f in finish[is_trunc]]

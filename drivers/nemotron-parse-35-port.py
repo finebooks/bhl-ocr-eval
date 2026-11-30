@@ -161,6 +161,8 @@ def main():
 
     source, revision = args.input_dataset, args.revision
     if args.page_ids:
+        if not args.id_column:
+            ap.error("--page-ids requires --id-column")
         # Filter on the id column before any image is decoded, then hand saturate the subset.
         from datasets import load_dataset
 

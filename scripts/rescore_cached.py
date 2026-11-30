@@ -50,7 +50,12 @@ def _find_source(harness, search, cache, override=None):
     `override` (from --source) is used as given; the no-table guard then checks its content."""
     if override is not None:
         return override
-    want = harness["local_file_sha256"]
+    want = harness.get("local_file_sha256")
+    if not want:
+        raise SystemExit(
+            f"run provenance for {harness.get('ocr_source')!r} has no local_file_sha256 "
+            "(e.g. a Hub OCR dataset); pass --source MODEL=PATH to rescore from a local parquet"
+        )
     candidates = [pathlib.Path(harness["ocr_source"]), ROOT / harness["ocr_source"]]
     candidates += [p for d in search for p in sorted(pathlib.Path(d).glob("*.parquet"))]
     for path in candidates:
@@ -60,6 +65,36 @@ def _find_source(harness, search, cache, override=None):
             if cache[path] == want:
                 return path
     raise SystemExit(f"no OCR file with sha256 {want} (recorded source {harness['ocr_source']})")
+
+
+def _load_gt(bench, key_column, load_dataset_fn):
+    """Load the GT split and verify local-dataset identity before dropping the image column."""
+    resolved = bench["resolved_revision"]
+    is_local = str(resolved).startswith("local:")
+    ds = load_dataset_fn(bench["dataset_id"], revision=None if is_local else resolved, split="train")
+    if is_local:
+        actual = GS.benchmark_provenance(
+            bench["dataset_id"], bench.get("requested_revision"), ds, page_key=key_column,
+        )
+        if (actual["resolved_revision"] != resolved
+                or actual["full_page_set_fingerprint"] != bench.get("full_page_set_fingerprint")):
+            raise SystemExit(
+                f"local GT {bench['dataset_id']!r} no longer matches stored benchmark provenance "
+                f"(expected {resolved}, got {actual['resolved_revision']})"
+            )
+    if hasattr(ds, "column_names") and "image" in ds.column_names:
+        ds = ds.remove_columns(["image"])
+    return {GS.canonical_page_id(r[key_column]): r for r in ds}
+
+
+def _text_by_key(ocr, key_column, ocr_column, model, source):
+    text_by_key = {}
+    for k, t in zip(ocr[key_column], ocr[ocr_column], strict=True):
+        cid = GS.canonical_page_id(k)
+        if cid in text_by_key:
+            raise SystemExit(f"{model}: duplicate key {cid!r} in OCR source {source}")
+        text_by_key[cid] = t
+    return text_by_key
 
 
 def _same_scores(old, new):
@@ -102,17 +137,15 @@ def main():
             run = json.loads(group["run_provenance"].iloc[0])
             harness = run["harness"]
             bench = json.loads(group["benchmark_provenance"].iloc[0])
-            gt_key = (bench["dataset_id"], bench["resolved_revision"])
+            gt_key = (bench["dataset_id"], bench["resolved_revision"], harness["key_column"])
             if gt_key not in gt_cache:
-                ds = load_dataset(gt_key[0], revision=gt_key[1], split="train").remove_columns(["image"])
-                gt_cache[gt_key] = {GS.canonical_page_id(r[harness["key_column"]]): r for r in ds}
+                gt_cache[gt_key] = _load_gt(bench, harness["key_column"], load_dataset)
             gt = gt_cache[gt_key]
             source = _find_source(harness, args.search, sha_cache, overrides.get(model))
             ocr = pd.read_parquet(source)
             if harness.get("model_column"):
                 ocr = ocr[ocr[harness["model_column"]] == model]
-            text_by_key = {GS.canonical_page_id(k): t for k, t in zip(ocr[harness["key_column"]],
-                                                                       ocr[harness["ocr_column"]], strict=True)}
+            text_by_key = _text_by_key(ocr, harness["key_column"], harness["ocr_column"], model, source)
             changed = 0
             for record in group.to_dict("records"):
                 key = GS.canonical_page_id(record["page_id"])

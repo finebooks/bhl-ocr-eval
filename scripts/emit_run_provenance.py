@@ -49,21 +49,49 @@ NON_SATURATE = {"tesseract": "tesseract-port.py", "kraken-ppocrv6": "kraken-ppoc
 IN_PROCESS_DRIVERS = {"indra-ocr-port.py", "minicpm-ocr-port.py", "surya-ocr25-port.py"}
 
 
+def _eval_const(node, env):
+    """Evaluate a literal, a simple f-string of earlier module constants, or `.strip()` on one."""
+    if isinstance(node, ast.Name) and node.id in env:
+        return env[node.id]
+    if isinstance(node, ast.JoinedStr):
+        parts = []
+        for piece in node.values:
+            if isinstance(piece, ast.Constant) and isinstance(piece.value, str):
+                parts.append(piece.value)
+            elif (isinstance(piece, ast.FormattedValue)
+                  and piece.conversion == -1 and piece.format_spec is None):
+                parts.append(str(_eval_const(piece.value, env)))
+            else:
+                raise ValueError("unsupported f-string piece")
+        return "".join(parts)
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "strip" and not node.args and not node.keywords):
+        val = _eval_const(node.func.value, env)
+        if isinstance(val, str):
+            return val.strip()
+        raise ValueError("strip on non-str")
+    return ast.literal_eval(node)
+
+
 def literal_from_module(path: pathlib.Path, name: str):
-    """Read a module-level literal by AST, without importing the module.
+    """Read a module-level constant by AST, without importing the module.
 
     Importing a driver would pull `saturate`, `pillow` and friends into this script for no
     benefit, and would run module-level asserts that assume a GPU context.
     """
     tree = ast.parse(path.read_text())
+    env = {}
     for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == name for t in node.targets
-        ):
+        if isinstance(node, ast.Assign):
             try:
-                return ast.literal_eval(node.value)
+                value = _eval_const(node.value, env)
             except ValueError:
-                return None
+                continue
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    env[target.id] = value
+                    if target.id == name:
+                        return value
     return None
 
 
@@ -76,29 +104,44 @@ def job_record(job_id: str):
     return json.loads(json.dumps(raw, default=str))
 
 
-def output_identity(slug: str):
+def output_identity(slug: str, run_dir: pathlib.Path | None = None):
     """Row count and content hash of the consolidated table the scorer actually read."""
     import pandas as pd
 
-    path = ROOT / "data" / "full-2026-08" / "consolidated" / f"{slug}.parquet"
+    base = run_dir or (ROOT / "data" / "full-2026-08")
+    path = base / "consolidated" / f"{slug}.parquet"
     if not path.exists():
         return {"consolidated": None, "note": "no consolidated table found for this slug"}
     frame = pd.read_parquet(path, columns=["PageID"])
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        rel = str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        rel = str(path)
     return {
-        "consolidated": str(path.relative_to(ROOT)),
+        "consolidated": rel,
         "rows": int(len(frame)),
         "unique_page_ids": int(frame.PageID.nunique()),
         "sha256": digest,
     }
 
 
-def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=None):
+def _driver_prompt(driver: pathlib.Path, serving):
+    if driver.exists():
+        for name in ("PROMPT", "OCR_PROMPT", "OCR_LAYOUT_PROMPT", "PROMPTS"):
+            val = literal_from_module(driver, name)
+            if val is not None:
+                return val
+    if isinstance(serving, dict) and serving.get("prompt") is not None:
+        return serving["prompt"]
+    return None
+
+
+def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=None, run_dir=None):
     driver_name = driver_name or NON_SATURATE.get(slug, f"{slug}-port.py")
     driver = ROOT / "drivers" / driver_name
     serving = literal_from_module(driver, "SERVING") if driver.exists() else None
-    prompt = literal_from_module(driver, "PROMPT") if driver.exists() else None
-    prompts = literal_from_module(driver, "PROMPTS") if driver.exists() else None
+    prompt = _driver_prompt(driver, serving)
 
     # A driver that serves several checkpoints (--model) leaves SERVING["model"] as None;
     # the row's own model goes in, so the record names what this row ran.
@@ -117,7 +160,7 @@ def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=Non
         "benchmark_page_set_fingerprint": plan["benchmark"]["page_set_fingerprint"],
         "model": model,
         "model_revision": model_revision or revisions.get(model),
-        "prompt": prompt if prompt is not None else prompts,
+        "prompt": prompt,
         "settings": serving,
         # NOT from the launch plan: that is a launch-TIME document and goes stale the moment
         # a post-processing rule changes (it still said "1" after POSTPROC 3 shipped). The
@@ -143,7 +186,7 @@ def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=Non
         except Exception as exc:  # a missing job record must be visible, never silently absent
             records.append({"id": job_id, "error": f"{type(exc).__name__}: {exc}"})
     record["job"] = records[0] if len(records) == 1 else {"ids": job_ids, "records": records}
-    record["outputs"] = output_identity(slug)
+    record["outputs"] = output_identity(slug, run_dir=run_dir)
     return record
 
 
@@ -156,8 +199,9 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "data" / "full-2026-08" / "provenance"))
     args = ap.parse_args()
 
+    plan_dir = pathlib.Path(args.plan).resolve().parent
     plan = json.loads(pathlib.Path(args.plan).read_text())
-    rev_path = pathlib.Path(args.plan).parent / "model-revisions.json"
+    rev_path = plan_dir / "model-revisions.json"
     revisions = json.loads(rev_path.read_text()) if rev_path.exists() else {}
     # A job may name its row `slug` explicitly: one driver serving several checkpoints
     # (lighton-ocr3-port.py, --model) produces several rows from one file.
@@ -185,7 +229,7 @@ def main():
             print(f"  SKIP {slug}: not in the launch plan")
             continue
         record = build(slug, model, job_ids, model_revision, plan, revisions,
-                       driver_name=slug_to_driver.get(slug))
+                       driver_name=slug_to_driver.get(slug), run_dir=plan_dir)
         path = out_dir / f"{slug}.json"
         path.write_text(json.dumps(record, indent=2, sort_keys=False) + "\n")
         pinned = "pinned" if record["model_revision"] else "NO MODEL REVISION"

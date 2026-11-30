@@ -315,7 +315,7 @@ def read_page(predictor, image) -> dict:
     n_failed = sum(1 for c in other if c["error"])
     # Only block-mode outputs reach the page with a cap: the package never keeps a capped
     # full-page output. Layout calls are in `other` too; a capped layout yields no block.
-    capped_in_page = any(b["error"] and b["html"] for b in blocks)
+    capped_in_page = any(b["error"] for b in blocks)
     return {
         "raw": json.dumps(blocks, ensure_ascii=False),
         "error": f"{n_failed} block request(s) failed" if n_failed else None,
@@ -374,6 +374,8 @@ def write_part(rows, output: str, rank: int, index: int) -> str:
     """Flush rows as one part file. The rank is in the filename because shards share a prefix."""
     import pandas as pd
 
+    if not output.startswith(("hf://", "s3://", "gs://")):
+        Path(output).mkdir(parents=True, exist_ok=True)
     path = f"{output.rstrip('/')}/part-r{rank:02d}-{index:05d}.parquet"
     pd.DataFrame(rows).to_parquet(path, index=False)
     log(f"wrote {len(rows)} rows -> {path}")
@@ -443,7 +445,7 @@ def main():
 
     rows, written = [], 0
     counts = {"errors": 0, "truncated": 0, "fallback": 0, "empty": 0}
-    total = len(dataset)
+    remaining = sum(1 for pid in dataset[args.id_column] if pid not in already)
     with vllm_server():
         predictor = build_predictor()
         parallel = SERVING["client_parallel"]
@@ -476,7 +478,7 @@ def main():
                 written += len(rows)
                 rows = []
                 rate = (time.time() - page_clock) / max(written, 1)
-                log(f"  {written}/{total - len(already)} pages · {rate:.2f}s/page · {counts}")
+                log(f"  {written}/{remaining} pages · {rate:.2f}s/page · {counts}")
 
         with ThreadPoolExecutor(max_workers=parallel) as pool:
             in_flight = set()
