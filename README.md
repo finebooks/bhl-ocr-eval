@@ -81,7 +81,7 @@ are re-scored instead. The other load-bearing decisions:
 - **Style is not error** — the reading lane strips a fixed markup set, and reads a table whose header
   repeats (a multi-column printed index written as one table) one column group at a time, as the GT
   reads the page. The rule is board-wide; see `DESIGN.md` and the *Index tables* section of
-  `RESULTS.md` (norm `2026-10-30a`).
+  `RESULTS.md` (norm `2026-11-30a`, introduced in `2026-10-30a`).
 - **Fairness via the GT schema, not a growing regex** — furniture (page numbers, running heads,
   catch-words, signatures) is identified from the typed GT and excluded from the headline, reported as
   directionless `furniture_global_token_recall` policy evidence, not accuracy.

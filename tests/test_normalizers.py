@@ -312,3 +312,48 @@ def test_text_without_a_regroupable_table_is_untouched(s):
     """The regression guard: text with no repeated-header table reaches the markup strip unchanged,
     so every such page scores exactly as under the previous norm."""
     assert N.regroup_tables(s) == s
+
+
+def test_ragged_body_rows_are_not_regrouped():
+    # A single malformed wider row must not shift step and misalign every other row's columns,
+    # whereas a legitimate short trailing row still regroups under the majority width.
+    wider = TWO_COLUMN_INDEX + [["x", "1", "2", "y", "3", "4", "extra1", "extra2"]]
+    assert N.regroup_tables(_html(*wider)) == _html(*wider)
+    short_tail = TWO_COLUMN_INDEX + [["zebra", "X.", "10"]]
+    assert N.regroup_tables(_html(*short_tail)) != _html(*short_tail)
+
+
+def test_pipe_lines_without_separator_row_are_not_regrouped():
+    for text in (
+        "| A | A |\n| 1 | 2 |\n| 3 | 4 |",
+        "| A | A |\n| | |\n| 1 | 2 |\n| 3 | 4 |",
+        "| A | A |\n|\n| 1 | 2 |\n| 3 | 4 |",
+        "| A | A |\n| 1 | 2 |\n|---|---|",
+    ):
+        assert N.regroup_tables(text) == text
+
+
+def test_acute_quotes_fold_and_em_dash_at_line_end_does_not_merge_words():
+    assert N.norm("´hello´", "reading") == "'hello'"
+    assert N.norm("word—\nnext", "reading") == "word- next"
+    assert N.norm("word–\nnext", "reading") == "word- next"
+    assert N.norm("recon‐\nnaissant", "reading") == "reconnaissant"
+    # Running-header dashes must be both dash-style symmetric and idempotent.
+    assert N.norm("— 348 —\nBody text", "reading") == N.norm("- 348 -\nBody text", "reading") == "348 - body text"
+    assert N.norm("—\nword", "reading") == N.norm("-\nword", "reading") == "word"
+    for sample in ("´hello´", "\u0149", "\uff40", "\u1fef", "—\nword", "— 348 —\nBody text", "———", "｜A｜"):
+        once = N.norm(sample, "reading")
+        assert N.norm(once, "reading") == once
+
+
+def test_literal_fffd_in_hypothesis_does_not_distort_wildcard_alignment():
+    # Aligner-independent: without remapping, every optimal alignment pairs the two FFFDs at
+    # raw cost 3 (discounted error 3); remapping gives 4 substitutions minus 2 wildcards = 2.
+    ec = N.edit_counts("a\ufffda\ufffd", "\ufffdb\ufffdb")
+    assert (ec.s + ec.d + ec.i) == 2
+
+
+def test_script_classifies_cjk_ideographs_as_han_and_not_hangul():
+    assert N._script("中") == "han"
+    assert N._script("한") == "other"
+    assert N.dominant_script("中文") == "han"

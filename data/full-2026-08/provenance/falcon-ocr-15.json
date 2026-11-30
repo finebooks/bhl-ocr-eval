@@ -13,6 +13,9 @@
   "skip_layout": true,
   "max_pixels_longest_edge": 2048
  },
+ "postproc_version": "3",
+ "norm_version": "2026-11-30a",
+ "scorer_version": "3.0",
  "notes": [
   "End-to-end route, the mode the v1.5 card recommends. The layout route was run on the same image the same day and scores 0.1802 (bucket prefix falcon-ocr-15-layout-2026-11-23); the v1 row uses the layout route.",
   "The pipeline returns no finish_reason but reports the output token count. 19 pages used the route's full 8192-token budget and are consolidated as truncations (consolidate_run.py --token-cap 8192), like finish_reason=length on other rows.",

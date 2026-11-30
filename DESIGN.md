@@ -104,22 +104,28 @@ Every axis runs in one of two named, **symmetric** lanes (applied identically to
 - **diplomatic** — NFC, case-sensitive, keeps long-s (ſ), ligatures, diacritics. The
   field-comparable transcription-fidelity lane (dinglehopper / OCR-D level-1). A model that reads ſ
   as `s` is scored *wrong* here.
-- **reading** — NFKC (folds ſ→s, ﬁ→fi), case-fold, unify quote/hyphen variants, de-hyphenate, drop
-  invisible formatting codepoints (soft hyphen, zero-width), strip a tiny fixed markup set. The
-  reading-ability lane (OCR-D level-2/3).
+- **reading** — NFKC (folds ſ→s, ﬁ→fi), case-fold, unify quote/hyphen variants (folding acute
+  quotes before NFKC, and de-hyphenating line-end hyphens only — never em/en-dashes — before
+  unifying dashes), drop invisible formatting codepoints (soft hyphen, zero-width), strip a tiny
+  fixed markup set. The reading-ability lane (OCR-D level-2/3).
 
 The markup strip removes only structure a model may *add*, so it matches a **fixed vocabulary of
 HTML/XML tag names** rather than any `<…>`-shaped run. Shape alone cannot tell a tag from
 angle-bracketed prose, and the GT contains real instances (`<Gelenkknöchelchen>`): deleting those
 would drop a legitimate recall target *and* charge a model that transcribed them faithfully with
 over-extraction. Unrecognized angle brackets are treated as transcription — new model junk should
-surface in `over_extraction`, not earn a regex patch.
+surface in `over_extraction`, not earn a regex patch. One deliberate exception is line-initial
+dashes (`-`, `–`, `—`), which are stripped symmetrically alongside markdown list bullets (norm
+`2026-11-30a`) so printed dialogue or running-head dashes (`— 348 —` vs `- 348 -`) do not create
+dash-style asymmetry in the reading lane; the diplomatic lane still scores printed dashes verbatim.
 
-Before the strip, the reading lane makes one structural decision about tables (norm `2026-10-30a`).
+Before the strip, the reading lane makes one structural decision about tables (introduced in norm
+`2026-10-30a`, tightened in `2026-11-30a`).
 A table whose header labels repeat — a two- or three-column printed index written as one table,
 `[ , Plate, Species, , Plate, Species]` — is read one column group at a time, top to bottom, which is
 how the GT reads the printed page; the repeat count comes from the non-empty labels (case and
-punctuation ignored) and the group width from the data columns. Any other table keeps the row-major
+punctuation ignored) and the group width from the data columns (requiring the widest width to hold
+a majority of body rows, and requiring a separator row for markdown pipe tables). Any other table keeps the row-major
 reading the tag strip gives it, which is also how the GT transcribes real data tables. Only the order
 of cells changes, never their text, so the strip treats each cell as before and recall is unaffected.
 The rule is the same for every model; it removes a penalty for output *style* (one table vs one
