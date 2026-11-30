@@ -114,7 +114,10 @@ HTML/XML tag names** rather than any `<…>`-shaped run. Shape alone cannot tell
 angle-bracketed prose, and the GT contains real instances (`<Gelenkknöchelchen>`): deleting those
 would drop a legitimate recall target *and* charge a model that transcribed them faithfully with
 over-extraction. Unrecognized angle brackets are treated as transcription — new model junk should
-surface in `over_extraction`, not earn a regex patch.
+surface in `over_extraction`, not earn a regex patch. One deliberate exception is line-initial
+dashes (`-`, `–`, `—`), which are stripped symmetrically alongside markdown list bullets (norm
+`2026-11-30a`) so printed dialogue or running-head dashes (`— 348 —` vs `- 348 -`) do not create
+dash-style asymmetry in the reading lane; the diplomatic lane still scores printed dashes verbatim.
 
 Before the strip, the reading lane makes one structural decision about tables (introduced in norm
 `2026-10-30a`, tightened in `2026-11-30a`).
