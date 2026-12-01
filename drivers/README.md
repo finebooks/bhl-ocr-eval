@@ -50,8 +50,13 @@ have inherited an invalid budget from their source recipe, so the assert is not 
 
 ## Relationship to uv-scripts/ocr
 
-These began as ports of recipes in
+The original 27 drivers began as ports of recipes in
 [`uv-scripts/ocr`](https://huggingface.co/datasets/uv-scripts/ocr), which remains the home for
-general-purpose, reusable OCR recipes. The copies here are **benchmark-tuned** — fixed output
-columns, fixed error semantics, raw-passthrough — and this directory is their source of truth. They
-are not kept in sync with uv-scripts and should not be edited to match it.
+general-purpose, reusable OCR recipes.
+
+For new models where a maintained `uv-scripts` recipe already supports pinned dataset/model
+revisions, bucket output, and verbatim `raw` capture (starting with `ibm-granite/granite-docling-v2-2b`),
+point [`models.toml`](../models.toml) directly at it via `driver_source = { repo, commit, path }`
+instead of copying a new driver into `drivers/`. Keep `drivers/` as the frozen record for historical
+rows and the fallback when a model genuinely requires benchmark-only serving overrides that do not
+belong in a general recipe.

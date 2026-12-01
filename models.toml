@@ -20,9 +20,11 @@
 #   display     short board display name (required)
 #   type        one of "VLM", "specialist", "classical" (required; matches board filter vocabulary)
 #   params      measured parameter count in billions (omit when not comparable / no safetensors)
-#   slug        row slug used in data/*/consolidated/<slug>.parquet & provenance/<slug>.json
-#   driver      filename under drivers/ (omitted for held-out entries not yet on the board)
-#   in_process  true when the driver runs in-process rather than behind a saturate HTTP pump
+#   slug          row slug used in data/*/consolidated/<slug>.parquet & provenance/<slug>.json
+#   driver        filename under drivers/ (local fallback; omitted for held-out or external-runner entries)
+#   driver_source pinned external script table { repo, commit, path } (preferred for new models when a
+#                 maintained recipe exists, e.g. davanstrien/uv-scripts; mutually exclusive with `driver`)
+#   in_process    true when the driver runs in-process rather than behind a saturate HTTP pump
 #   token_cap   output token cap for producers that report tokens without finish_reason
 #   repo        Hub repo ID when the board key differs from the Hub repo (e.g. `@v1.5`)
 #   pipeline    non-Hub or multi-component pipeline description (sets board `repo` to null)
@@ -160,6 +162,19 @@ type = "specialist"
 params = 0.256
 slug = "smoldocling"
 driver = "smoldocling-port.py"
+
+# Added 2026-12-01: 2,683,522,544 (BF16) in safetensors, including the 3 MTP speculative-decoding
+# heads (card lists 2.2B). First row driven by a pinned external uv-scripts recipe rather than a
+# local drivers/ copy.
+["ibm-granite/granite-docling-v2-2b"]
+display = "Granite Docling V2 2B"
+type = "specialist"
+params = 2.684
+slug = "granite-docling-v2-2b"
+["ibm-granite/granite-docling-v2-2b".driver_source]
+repo = "davanstrien/uv-scripts"
+commit = "dadc1e2cc1c47b4082e2f557e4d677fbb84a8c8a"
+path = "ocr/granite-docling-v2-saturate.py"
 
 # kraken's PP-OCRv6 (Benjamin Kiessling's from-scratch retrain on historical ATR corpora —
 # distinct from Baidu's PaddlePaddle/PP-OCRv6_medium above). 0.0159B is the recogniser

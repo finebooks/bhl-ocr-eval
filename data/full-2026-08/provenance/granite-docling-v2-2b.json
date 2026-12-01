@@ -1,0 +1,96 @@
+{
+  "producer": "davanstrien/uv-scripts ocr/granite-docling-v2-saturate.py via saturate on HF Jobs",
+  "run_id": "granite-docling-v2-2b-2026-12-01",
+  "script": "davanstrien/uv-scripts/ocr/granite-docling-v2-saturate.py",
+  "script_commit": "dadc1e2cc1c47b4082e2f557e4d677fbb84a8c8a",
+  "benchmark_dataset": "davanstrien/bhl-eval-impact-full-2165-v1",
+  "benchmark_resolved_revision": "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+  "benchmark_page_set_fingerprint": "411a92e4a0e490711dff5875f75363255f2279232c0635fdb162ba4b199da9fd",
+  "model": "ibm-granite/granite-docling-v2-2b",
+  "model_revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+  "prompt": "<doclang>",
+  "settings": {
+    "model": "ibm-granite/granite-docling-v2-2b",
+    "context": 32768,
+    "serve_args": [
+      "--model-impl",
+      "transformers",
+      "--max-num-batched-tokens",
+      "16384",
+      "--limit-mm-per-prompt",
+      "{\"image\": 1}"
+    ],
+    "mtp_args": [
+      "--speculative-config",
+      "{\"method\": \"mtp\", \"num_speculative_tokens\": 3}"
+    ],
+    "pages_per_gib": 6,
+    "api_servers": 4,
+    "api_servers_min_cores": 12,
+    "max_tokens": 16384,
+    "temperature": 0.0,
+    "skip_special_tokens": false
+  },
+  "postproc_version": "3",
+  "norm_version": "2026-11-30a",
+  "scorer_version": "3.0",
+  "job": {
+    "id": "6b0edc046c5d61fff1933c8e",
+    "created_at": "2026-12-01 14:39:00.487000+00:00",
+    "started_at": "2026-12-01 14:39:07.279000+00:00",
+    "finished_at": "2026-12-01 14:59:01.139000+00:00",
+    "docker_image": "ghcr.io/astral-sh/uv:python3.12-bookworm",
+    "space_id": null,
+    "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+    "command": [
+      "uv",
+      "run",
+      "/data/granite-docling-v2-saturate.py",
+      "davanstrien/bhl-eval-impact-full-2165-v1",
+      "hf://buckets/davanstrien/bhl-ocr-runs/granite-docling-v2-2b-2026-12-01/",
+      "--revision",
+      "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+      "--model-revision",
+      "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+      "--id-column",
+      "PageID"
+    ],
+    "arguments": [],
+    "environment": {
+      "VLLM_USE_DEEP_GEMM": "0",
+      "VLLM_USE_FLASHINFER_SAMPLER": "0"
+    },
+    "secrets": [
+      "HF_TOKEN"
+    ],
+    "flavor": "rtx-pro-6000",
+    "labels": {
+      "name": "bhl-granite-docling-v2-2b-full"
+    },
+    "volumes": [
+      "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261201T143856-f108eb')"
+    ],
+    "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+    "durations": "JobDurations(scheduling_secs=6, running_secs=1193, total_secs=1200)",
+    "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+    "endpoint": "https://huggingface.co",
+    "url": "https://huggingface.co/jobs/davanstrien/6b0edc046c5d61fff1933c8e"
+  },
+  "outputs": {
+    "consolidated": "data/full-2026-08/consolidated/granite-docling-v2-2b.parquet",
+    "rows": 2165,
+    "unique_page_ids": 2165,
+    "sha256": "7be7d1a7342e85bd208ff61850c2ea92a4060b36655ece88642dddc66086803c"
+  },
+  "runtime_versions": {
+    "vllm": "0.34.1rc1.dev394+g74fe4c1b3",
+    "vllm_wheel_index": "https://wheels.vllm.ai/74fe4c1b3d441352da098039a868f12a49529ee4",
+    "transformers": "5.23.0",
+    "docling_core": "2.109.0",
+    "saturate": "0.3.4"
+  },
+  "notes": [
+    "First board row driven directly by a pinned external uv-scripts recipe (davanstrien/uv-scripts#218) rather than a local drivers/ copy. Job 6b0edc046c5d61fff1933c8e ran PR #218 head f5e677a3030e6375a7a3e3d9c126e1f331cf9726, verified byte-identical to merged main commit dadc1e2cc1c47b4082e2f557e4d677fbb84a8c8a.",
+    "1 of 2,165 pages (PageID 8966806) emitted a mismatched closing tag (<heading level=\"2\">...</text>) that failed strict DocLang XML deserialization and scored as empty output per IBM model card rules (+0.0009 CER vs lxml recovery, rank unchanged)."
+  ]
+}

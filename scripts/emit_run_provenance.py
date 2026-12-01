@@ -140,26 +140,43 @@ def _driver_prompt(driver: pathlib.Path, serving):
     return None
 
 
-def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=None, run_dir=None):
+def build(slug, model, job_ids, model_revision, plan, revisions, driver_name=None, run_dir=None,
+          driver_file=None):
     by_slug = _models_by_slug()
     entry = by_slug.get(slug, {})
-    driver_name = driver_name or entry.get("driver") or f"{slug}-port.py"
-    driver = ROOT / "drivers" / driver_name
-    serving = literal_from_module(driver, "SERVING") if driver.exists() else None
-    prompt = _driver_prompt(driver, serving)
+    driver_source = entry.get("driver_source") if driver_name is None and "driver" not in entry else None
+    if driver_source is not None:
+        driver = pathlib.Path(driver_file) if driver_file else None
+        serving = literal_from_module(driver, "SERVING") if driver and driver.exists() else None
+        prompt = _driver_prompt(driver, serving) if driver else (
+            serving.get("prompt") if isinstance(serving, dict) else None
+        )
+        in_process = bool(entry.get("in_process", False))
+        mechanism = "in-process (no saturate pump)" if in_process else "via saturate"
+        producer = f"{driver_source['repo']} {driver_source['path']} {mechanism} on HF Jobs"
+        script_ref = f"{driver_source['repo']}/{driver_source['path']}"
+        script_commit = driver_source["commit"]
+    else:
+        driver_name = driver_name or entry.get("driver") or f"{slug}-port.py"
+        driver = pathlib.Path(driver_file) if driver_file else (ROOT / "drivers" / driver_name)
+        serving = literal_from_module(driver, "SERVING") if driver.exists() else None
+        prompt = _driver_prompt(driver, serving)
+        in_process = driver_name in _in_process_drivers()
+        mechanism = "in-process (no saturate pump)" if in_process else "via saturate"
+        producer = f"bhl-ocr-eval drivers/{driver_name} {mechanism} on HF Jobs"
+        script_ref = f"drivers/{driver_name}"
+        script_commit = plan["driver_revision"]
 
     # A driver that serves several checkpoints (--model) leaves SERVING["model"] as None;
     # the row's own model goes in, so the record names what this row ran.
     if serving is not None and serving.get("model", model) is None:
         serving = {**serving, "model": model}
 
-    in_process = driver_name in _in_process_drivers()
-    mechanism = "in-process (no saturate pump)" if in_process else "via saturate"
     record = {
-        "producer": f"bhl-ocr-eval drivers/{driver_name} {mechanism} on HF Jobs",
+        "producer": producer,
         "run_id": plan["run_id"],
-        "script": f"drivers/{driver_name}",
-        "script_commit": plan["driver_revision"],
+        "script": script_ref,
+        "script_commit": script_commit,
         "benchmark_dataset": plan["benchmark"]["repo"],
         "benchmark_resolved_revision": plan["benchmark"]["revision"],
         "benchmark_page_set_fingerprint": plan["benchmark"]["page_set_fingerprint"],

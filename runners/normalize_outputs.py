@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["datasets", "huggingface-hub", "pandas", "pyarrow", "docling-core>=2.89", "pillow", "beautifulsoup4", "markdownify==1.1.0", "six"]
+# dependencies = ["datasets", "huggingface-hub", "pandas", "pyarrow", "docling-core>=2.100.0", "pillow", "beautifulsoup4", "markdownify==1.1.0", "six"]
 # ///
 """Turn cached RAW model output into the scored `markdown` column — versioned and re-runnable.
 
@@ -401,6 +401,43 @@ def smoldocling_doctags_to_markdown(text: str, image=None) -> str:
     # error row. 317 of SmolDocling's 475 such pages are sparse_blank with zero-length GT,
     # i.e. correct answers. See require_non_empty.
     return doctags_to_markdown(text, image)
+
+
+def granite_doclang_to_markdown(text: str) -> str:
+    """DocLang XML -> markdown via docling-core (ibm-granite/granite-docling-v2-2b).
+
+    Granite Docling V2 emits DocLang XML (`<doclang>...`) with 512x512 location tokens and
+    element labels. This applies IBM's card conversion (`DocLangDocDeserializer().deserialize_str`
+    + `export_to_markdown`), keeping the default BODY content layer (page headers and footers
+    dropped, matching the model card snippet and Chandra-OCR-2's clean-reading default) with
+    three non-text output guards:
+
+    - `image_placeholder=""`: drops literal `<!-- image -->` markers (as for SmolDocling).
+    - `include_picture_classification=False`: drops synthetic DocLang picture-type labels
+      (`Picture group`, `Natural image`) emitted from `<picture><label value=.../></picture>`,
+      which are metadata classifications rather than printed text on the page.
+    - `escape_html=False`: stops `export_to_markdown` from re-escaping transcribed `&` into
+      `&amp;` (which the frozen normalizer does not unescape).
+
+    Empty input returns `""` (POSTPROC 2). Malformed DocLang XML (`ValueError` from
+    `DocLangDocDeserializer`, e.g. a mismatched closing tag emitted by the model) also returns
+    `""`, matching both SmolDocling's `docling-core` behaviour and IBM's own model-card scoring
+    rule ("an output that cannot be read as DocLang scores 0") — it is a model formatting
+    failure scored as missed text, not a disqualifying producer error.
+    """
+    if not text:
+        return ""
+    from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
+
+    try:
+        doc = DocLangDocDeserializer().deserialize_str(text)
+    except ValueError:
+        return ""
+    return doc.export_to_markdown(
+        image_placeholder="",
+        include_picture_classification=False,
+        escape_html=False,
+    ).strip()
 
 
 def chandra_html_to_markdown(text: str, *, include_headers_footers: bool = False) -> str:
@@ -860,6 +897,10 @@ REGISTRY = {
     "Qwen/Qwen3.5-9B": (strip_outer_whitespace, unwrap_fence, require_non_empty),
     # smoldocling-port.py — DocTags -> markdown with the raise-on-empty guard folded in.
     "ds4sd/SmolDocling-256M-preview": (strip_outer_whitespace, smoldocling_doctags_to_markdown),
+    # uv-scripts ocr/granite-docling-v2-saturate.py — DocLang XML -> markdown via docling-core
+    # (BODY default, no image placeholders/picture-classification labels/HTML entity escaping).
+    # No POSTPROC_VERSION bump (new model).
+    "ibm-granite/granite-docling-v2-2b": (strip_outer_whitespace, granite_doclang_to_markdown),
     # unlimited-ocr-port.py — edge specials off, then the two-pass grounding strip, which raises
     # both on surviving `<|…|>` markup and on an empty result.
     "baidu/Unlimited-OCR": (strip_outer_whitespace, strip_edge_specials, unlimited_ocr_to_markdown),
