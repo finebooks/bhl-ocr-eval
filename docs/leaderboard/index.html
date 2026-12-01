@@ -19,7 +19,7 @@
     --ink:#262016; --ink-2:#4C443A; --muted:#7E7568; --line:#DDD5C2; --line-2:#CCC2AB;
     --accent:#2E6E5E; --accent-ink:#1F5346;
     --vlm:#3A63B8; --spec:#0E8A57; --class:#B0641A;
-    --barbg:#E8E1CE;
+    --barbg:#E8E1CE; --seg-shadow:0 1px 2px rgba(38,32,22,.12); --ci-band:rgba(46,110,94,.09);
     --f-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
     --f-fell:"IM Fell English",Georgia,serif;
     --f-ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -31,18 +31,20 @@
       --ink:#E8E1D2; --ink-2:#BBB2A2; --muted:#8D857A; --line:#37302A;
       --line-2:#423A32; --accent:#5FB39B; --accent-ink:#7FC7B1;
       --vlm:#6E92DE; --spec:#3AA57C; --class:#C88A3A;
-      --barbg:#2B251E;
+      --barbg:#2B251E; --seg-shadow:0 1px 2px rgba(0,0,0,.35); --ci-band:rgba(95,179,155,.11);
     }
   }
   :root[data-theme="light"]{
     --paper:#F3EEE3; --surface:#FAF7EE; --surface-2:#EEE7D6; --band:#EFE9DA;
     --ink:#262016; --ink-2:#4C443A; --muted:#7E7568; --line:#DDD5C2; --line-2:#CCC2AB;
-    --accent:#2E6E5E; --accent-ink:#1F5346; --vlm:#3A63B8; --spec:#0E8A57; --class:#B0641A; --barbg:#E8E1CE;
+    --accent:#2E6E5E; --accent-ink:#1F5346; --vlm:#3A63B8; --spec:#0E8A57; --class:#B0641A;
+    --barbg:#E8E1CE; --seg-shadow:0 1px 2px rgba(38,32,22,.12); --ci-band:rgba(46,110,94,.09);
   }
   :root[data-theme="dark"]{
     --paper:#171310; --surface:#1E1915; --surface-2:#272119; --band:#211C16;
     --ink:#E8E1D2; --ink-2:#BBB2A2; --muted:#8D857A; --line:#37302A; --line-2:#423A32;
-    --accent:#5FB39B; --accent-ink:#7FC7B1; --vlm:#6E92DE; --spec:#3AA57C; --class:#C88A3A; --barbg:#2B251E;
+    --accent:#5FB39B; --accent-ink:#7FC7B1; --vlm:#6E92DE; --spec:#3AA57C; --class:#C88A3A;
+    --barbg:#2B251E; --seg-shadow:0 1px 2px rgba(0,0,0,.35); --ci-band:rgba(95,179,155,.11);
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-ui);
@@ -89,21 +91,59 @@
   .sec .hint{font-size:12.5px;color:var(--muted)}
 
   /* scatter */
-  .chartcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 8px 8px}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 12px 6px;font-size:12.5px;color:var(--ink-2)}
+  .chartcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 12px 10px}
+  .chartbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:0 8px 6px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink-2)}
   .legend span{display:inline-flex;align-items:center;gap:6px}
-  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;padding:2px;gap:2px}
+  .seg button{background:none;border:none;color:var(--muted);font-family:var(--f-ui);font-size:11.5px;font-weight:500;
+              padding:4px 9px;border-radius:6px;cursor:pointer}
+  .seg button:hover{color:var(--ink)}
+  .seg button.act{background:var(--surface);color:var(--ink);box-shadow:var(--seg-shadow)}
+  .chk{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-ui);font-size:11.5px;font-weight:500;
+       color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;
+       padding:4px 9px;cursor:pointer}
+  .chk:hover{border-color:var(--accent);color:var(--ink)}
+  .chk[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);
+       background:color-mix(in oklab,var(--accent) 10%,var(--surface))}
+  .chk i{width:10px;height:10px;border-radius:2px;border:1.4px solid currentColor;display:inline-flex;
+         align-items:center;justify-content:center;font-style:normal;font-size:8.5px;line-height:1}
+  .outnote{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:2px 8px 6px;
+           font-size:11px;color:var(--muted);font-family:var(--f-mono)}
+  .outnote:empty{display:none}
   svg{display:block;width:100%;height:auto;overflow:visible}
   .gl{stroke:var(--line);stroke-width:1}
+  .gl-sub{stroke:var(--line);stroke-width:.75;stroke-opacity:.55}
   .axtxt{fill:var(--muted);font-family:var(--f-mono);font-size:10.5px}
   .axlbl{fill:var(--ink-2);font-family:var(--f-ui);font-size:11.5px;font-weight:500}
-  .pt{stroke:var(--surface);stroke-width:1.5;cursor:pointer;transition:r .1s}
-  .ptlbl{fill:var(--ink-2);font-family:var(--f-ui);font-size:11px;font-weight:500;pointer-events:none}
+  .pt{stroke:var(--surface);stroke-width:1.7;cursor:pointer;transition:opacity .12s,r .1s}
+  .pt:focus{outline:none}
+  .pt.dim{opacity:.25}
+  .pt.hi{stroke:var(--accent);stroke-width:1.8}
+  .ptlbl{fill:var(--ink-2);font-family:var(--f-ui);font-size:11.5px;font-weight:500;pointer-events:none;transition:opacity .12s}
+  .ptlbl.dim{opacity:.28}
+  .ptlbl.hi{fill:var(--ink);font-weight:600}
+  .ldr{stroke:var(--muted);stroke-width:.85;stroke-opacity:.5;fill:none;pointer-events:none;transition:opacity .12s}
+  .ldr.dim{opacity:.14}
+  .ci-g{pointer-events:none;opacity:0;transition:opacity .12s}
+  .ci-g.vis{opacity:1}
+  .ci-g.dim{opacity:.12}
+  .ci-w{stroke:var(--muted);stroke-width:1.1;stroke-opacity:.42}
+  .ci-g.hi .ci-w{stroke:var(--accent-ink);stroke-width:2;stroke-opacity:.95}
+  .ci-cap{stroke:var(--accent-ink);stroke-width:1.8;stroke-opacity:0}
+  .ci-g.hi .ci-cap{stroke-opacity:.95}
+  .ci-band{fill:var(--ci-band);pointer-events:none;opacity:0;transition:opacity .12s}
+  .ci-band.vis{opacity:1}
+  .brk{stroke:var(--muted);stroke-width:1.3;fill:none;stroke-linecap:round}
   .tip{position:fixed;pointer-events:none;z-index:20;background:var(--ink);color:var(--paper);
        font-size:12px;line-height:1.4;padding:8px 11px;border-radius:7px;opacity:0;transition:opacity .1s;
-       max-width:270px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+       max-width:280px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
   .tip b{color:var(--paper)}
   .tip .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+  .tip .sub{display:block;font-size:11px;opacity:.75;margin-top:2px}
+  tbody tr.flash td{background:color-mix(in oklab,var(--accent) 18%,transparent)!important;transition:background .8s}
 
   /* filters */
   .filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 6px}
@@ -223,10 +263,20 @@
     with runaway hallucination on near-empty pages, and the aggregate CER shows it.</p>
 
   <div class="sec"><h2>Size vs. accuracy</h2>
-    <span class="hint" id="scatterHint">params (log) vs CER · upper-left is better</span></div>
+    <span class="hint" id="scatterHint">params (log) vs CER · hover for 95% CI · click to jump to row</span></div>
   <div class="chartcard">
-    <div class="legend" id="legend"></div>
-    <svg id="scatter" viewBox="0 0 720 400" role="img" aria-label="Parameters versus character error rate"></svg>
+    <div class="chartbar">
+      <div class="legend" id="legend"></div>
+      <div class="controls">
+        <button type="button" class="chk" id="ciToggle" aria-pressed="false"><i></i>95% CIs</button>
+        <div class="seg" id="scaleSeg" role="group" aria-label="Chart scale">
+          <button type="button" id="modeFocus" class="act">Focused (≤.08 CER)</button>
+          <button type="button" id="modeAll">Full scale</button>
+        </div>
+      </div>
+    </div>
+    <div class="outnote" id="scatterNote"></div>
+    <svg id="scatter" viewBox="0 0 820 410" role="img" aria-label="Parameters versus character error rate"></svg>
   </div>
 
   <div class="foot">
@@ -295,104 +345,348 @@ document.getElementById("tiles").innerHTML=[
  [String(PROV.volumes),"volumes",""],
 ].map(([n,l,c])=>`<div class="tile ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
 
-/* ---- scatter ---- */
-/* Points above this CER are left off the chart rather than compressing everyone else into a
-   corner. It is the one editorial choice here; both axis ranges are derived from the data, so a
-   roster change can never leave the chart claiming a scale it no longer has. */
-const CER_CUTOFF=0.30;
-// Down to 0.001B because the board now carries Indra OCR, whose counted recogniser is 1.25M
-// parameters (kraken's is 15.9M). When the smallest model sits below every tick, `lo` falls
-// through to its own value, the point is drawn exactly on the axis line, and the space left of
-// the first tick carries no labels.
-const PTICKS=[0.001,0.0025,0.005,0.01,0.025,0.05,0.1,0.25,0.5,1,2,5,10,20,50,100,200,500];
-function scatter(){
-  const W=720,H=400,mL=52,mR=18,mT=16,mB=42, iw=W-mL-mR, ih=H-mT-mB;
-  const pts=DATA.filter(d=>d.params && d.cer_all<=CER_CUTOFF);   // neural, on-scale
-  if(!pts.length){document.getElementById("scatter").innerHTML="";return;}
-  // name what the chart leaves out, from the data, so the caption cannot go stale
-  const noParams=DATA.filter(d=>!d.params).length;
-  const offScale=DATA.filter(d=>d.params&&d.cer_all>CER_CUTOFF).map(d=>d.name);
-  const notes=[noParams?`${noParams} classical engine${noParams>1?"s":""} (no parameter count)`:null,
-               offScale.length?`${offScale.join(", ")} off-scale above CER ${pf(CER_CUTOFF)}`:null].filter(Boolean);
-  document.getElementById("scatterHint").textContent=
-    "params (log) vs CER · upper-left is better"+(notes.length?" · "+notes.join(" · "):"");
-  // x: snap out to the enclosing round tick either side. y: round up to the next 0.05.
-  const ps=pts.map(d=>d.params);
-  const lo=[...PTICKS].reverse().find(t=>t<=Math.min(...ps)) ?? Math.min(...ps);
-  const hi=PTICKS.find(t=>t>=Math.max(...ps)) ?? Math.max(...ps);
-  const xmin=Math.log10(lo), xmax=Math.log10(hi);
-  const ymax=Math.round(Math.max(0.05,Math.ceil(Math.max(...pts.map(d=>d.cer_all))/0.05)*0.05)*100)/100;
-  const X=p=>mL+ (Math.log10(p)-xmin)/(xmax-xmin)*iw;
-  const Y=v=>mT+ (v/ymax)*ih;
-  let s=`<rect x="${mL}" y="${mT}" width="${iw}" height="${ih}" fill="none"/>`;
-  // grid + y ticks
-  for(let v=0;v<=ymax+1e-9;v+=0.05){const y=Y(v);
-    s+=`<line class="gl" x1="${mL}" y1="${y.toFixed(1)}" x2="${mL+iw}" y2="${y.toFixed(1)}" ${v?'':'stroke-opacity="0"'}/>`;
-    s+=`<text class="axtxt" x="${mL-8}" y="${(y+3).toFixed(1)}" text-anchor="end">${pf(v)}</text>`;}
-  // x ticks
-  PTICKS.filter(p=>p>=lo&&p<=hi).forEach(p=>{const x=X(p);
-    s+=`<line class="gl" x1="${x.toFixed(1)}" y1="${mT}" x2="${x.toFixed(1)}" y2="${mT+ih}" stroke-opacity=".5"/>`;
-    s+=`<text class="axtxt" x="${x.toFixed(1)}" y="${mT+ih+16}" text-anchor="middle">${p<1?p:p+'B'}</text>`;});
-  s+=`<text class="axlbl" x="${mL+iw/2}" y="${H-4}" text-anchor="middle">parameters (log scale)</text>`;
-  s+=`<text class="axlbl" transform="translate(14,${mT+ih/2}) rotate(-90)" text-anchor="middle">CER · all pages (lower better)</text>`;
-  // baseline axes
-  s+=`<line class="gl" x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT+ih}"/>`;
-  /* Label every point that fits without touching another point or label — computed from the
-     baked positions, so the set of labels adapts to whatever the next bake puts on the chart.
-     Points in tight clusters go unlabelled (hover still names them). */
-  const CW=6.4, LH=12, placed=[];
-  const labelFit=(d,x,y)=>{
-    const w=d.name.length*CW;
-    for(const [dx,dy,anchor] of [[10,4,"start"],[-10,4,"end"],[0,-11,"middle"],[0,17,"middle"]]){
-      const x0=anchor==="start"?x+dx:anchor==="end"?x+dx-w:x+dx-w/2, y0=y+dy-LH+3;
-      if(x0<mL-30||x0+w>mL+iw+30||y0<mT-4||y0+LH>mT+ih+18)continue;
-      if(placed.some(b=>!(x0+w<b.x0||b.x1<x0||y0+LH<b.y0||b.y1<y0)))continue;
-      if(pts.some(o=>o!==d&&X(o.params)>x0-9&&X(o.params)<x0+w+9&&Y(o.cer_all)>y0-9&&Y(o.cer_all)<y0+LH+9))continue;
-      placed.push({x0,y0,x1:x0+w,y1:y0+LH});
-      return {dx,dy,anchor};
-    }
-    return null;
-  };
-  let labels="";
-  pts.forEach(d=>{const x=X(d.params),y=Y(d.cer_all);
-    s+=`<circle class="pt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${CATCOL[d.type]}" data-n="${d.name}"/>`;
-    const fit=labelFit(d,x,y);
-    if(fit)labels+=`<text class="ptlbl" x="${(x+fit.dx).toFixed(1)}" y="${(y+fit.dy).toFixed(1)}" text-anchor="${fit.anchor}">${d.name}</text>`;
+/* ---- shared filter + scatter ---- */
+function filteredData(){
+  const fT=fType.value,fS=fSize.value,fR=fReads.value;
+  return DATA.filter(d=>(!fT||d.type===fT)&&(!fS||sizeBucket(d.params)===fS)&&(!fR||policy(d.furn)===fR));
+}
+const RANK=new Map(DATA.map((d,i)=>[d.name,i+1]));
+const fmtP=p=>{if(p>=1)return p+"B"; const m=p*1000; return (Number.isInteger(m)?m:+m.toFixed(1))+"M";};
+const fmtParam=p=>p==null?"—":p>=0.1?`${p}B`:`${+(p*1000).toFixed(p<0.01?2:1)}M`;
+const overlapsCI=(a,b)=>a.ci_all&&b.ci_all&&!(a.ci_all[1]<b.ci_all[0]||b.ci_all[1]<a.ci_all[0]);
+
+/* Points above CER_CUTOFF are left off the chart rather than compressing everyone else into a
+   corner. Both axis ranges and any X-axis break (>1 decade empty parameter gap) are derived from
+   the data, so roster changes never leave the chart claiming a scale it no longer has. */
+const CER_CUTOFF=0.30, FOCUS_CER=0.08;
+const PTICKS=[0.001,0.0025,0.005,0.01,0.025,0.05,0.1,0.2,0.3,0.5,0.7,1,1.5,2,3,5,10,20,50,100,200,500];
+let scatterMode="focus", showCIs=false, activeHover=null;
+let scatterCtx=null;
+
+function detectGapSplit(pts){
+  const ps=[...new Set(pts.map(d=>d.params))].sort((a,b)=>a-b);
+  if(ps.length<2)return null;
+  let bestGap=0, splitIdx=-1;
+  for(let i=0;i<ps.length-1;i++){
+    const g=Math.log10(ps[i+1])-Math.log10(ps[i]);
+    if(g>bestGap){bestGap=g;splitIdx=i;}
+  }
+  if(bestGap<=1.0||splitIdx<0)return null;
+  const leftMax=ps[splitIdx], rightMin=ps[splitIdx+1];
+  const lLo=[...PTICKS].reverse().find(t=>t<=ps[0])??ps[0];
+  const lHi=PTICKS.find(t=>t>leftMax)??leftMax;
+  const rLo=[...PTICKS].reverse().find(t=>t<rightMin)??rightMin;
+  const rHi=PTICKS.find(t=>t>=ps[ps.length-1])??ps[ps.length-1];
+  if(lHi<=lLo||rHi<=rLo||lHi>=rLo)return null;
+  return {lLo,lHi,rLo,rHi,threshold:Math.sqrt(leftMax*rightMin)};
+}
+
+function applyHover(name){
+  activeHover=name;
+  if(!scatterCtx)return;
+  const {pts,Y,ymax}=scatterCtx;
+  const svg=document.getElementById("scatter");
+  const hd=name?pts.find(d=>d.name===name):null;
+  svg.querySelectorAll(".ci-band").forEach(el=>{
+    if(hd&&hd.ci_all){
+      const y0=Y(Math.max(0,hd.ci_all[0])), y1=Y(Math.min(ymax,hd.ci_all[1]));
+      el.setAttribute("y",y0.toFixed(1));
+      el.setAttribute("height",Math.max(1,y1-y0).toFixed(1));
+      el.classList.add("vis");
+    }else el.classList.remove("vis");
   });
-  s+=labels;
-  /* Best-corner cue: a soft wash fading out of the upper-left plus a two-armed arrow naming
-     each axis direction (up = more accurate, left = smaller). The wash has no edge anywhere,
-     so it cues direction without asserting a threshold — CI overlap stays the grouping story.
-     Everything is fixed pixel offsets from the plot corner, never data-anchored, so no roster
-     change can put a point underneath it; pointer-events off so it can't swallow hover. */
-  s=`<defs><radialGradient id="bwash" cx="0" cy="0" r="0.85"><stop offset="0" stop-color="var(--accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient><marker id="barw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>`
-   +`<rect x="${mL}" y="${mT}" width="${iw}" height="${ih}" fill="url(#bwash)" pointer-events="none"/>`+s;
-  {const ox=mL+114, oy=mT+102, topy=mT+26, lx=mL+20;
-  s+=`<path d="M${ox},${topy} L${ox},${oy} L${lx},${oy}" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-opacity=".9" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#barw)" marker-end="url(#barw)" pointer-events="none"/>`;
-  s+=`<text class="ptlbl" x="${ox-10}" y="${topy+9}" text-anchor="end">more accurate</text>`;
-  s+=`<text class="ptlbl" x="${(ox+lx)/2}" y="${oy+17}" text-anchor="middle">smaller</text>`;}
-  document.getElementById("scatter").innerHTML=s;
-  document.getElementById("legend").innerHTML=Object.entries(CATCOL)
-    .map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${k}</span>`).join("")
-    +`<span style="color:var(--muted)">each point = one model · hover for detail</span>`;
-  // hover
-  const tip=document.getElementById("tip");
-  document.querySelectorAll("#scatter .pt").forEach(c=>{
-    const d=DATA.find(x=>x.name===c.dataset.n);
-    c.addEventListener("mousemove",e=>{tip.style.opacity=1;
-      tip.style.left=Math.min(e.clientX+14,innerWidth-230)+"px";tip.style.top=(e.clientY+14)+"px";
-      tip.innerHTML=`<b>${d.name}</b> · ${d.params}B<br><span class="mono">CER ${pf(d.cer_all)} · recall ${pf(d.recall)} · loop ${lp(d.loop)} · ${policy(d.furn)}</span>`;
-      c.setAttribute("r","8.5");});
-    c.addEventListener("mouseleave",()=>{tip.style.opacity=0;c.setAttribute("r","6.5");});
+  pts.forEach(d=>{
+    const isH=!!(hd&&d.name===hd.name);
+    const isOvl=!!(hd&&!isH&&overlapsCI(d,hd));
+    const isDim=!!(hd&&!isH&&!isOvl);
+    const q=sel=>svg.querySelector(`${sel}[data-n="${CSS.escape(d.name)}"]`);
+    const pt=q(".pt"), lbl=q(".ptlbl"), ldr=q(".ldr"), cg=q(".ci-g");
+    if(pt){pt.classList.toggle("dim",isDim);pt.classList.toggle("hi",isH);pt.setAttribute("r",isH?"6.5":"5");}
+    if(lbl){lbl.classList.toggle("dim",isDim);lbl.classList.toggle("hi",isH);}
+    if(ldr){ldr.classList.toggle("dim",isDim);}
+    if(cg){
+      cg.classList.toggle("hi",isH);
+      cg.classList.toggle("vis",isH||showCIs);
+      cg.classList.toggle("dim",showCIs&&isDim);
+    }
   });
 }
+
+function jumpToRow(name){
+  const tr=document.querySelector(`#body tr[data-n="${CSS.escape(name)}"]`);
+  if(!tr)return;
+  tr.scrollIntoView({behavior:"smooth",block:"center"});
+  tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash");
+  setTimeout(()=>tr.classList.remove("flash"),1200);
+  const nx=tr.nextElementSibling;
+  if(!nx||!nx.classList.contains("exp"))tr.click();
+}
+
+function scatter(){
+  const W=820,H=410,mL=54,mR=22,mT=18,mB=42, iw=W-mL-mR, ih=H-mT-mB;
+  const rows=filteredData();
+  const allPts=rows.filter(d=>d.params && d.cer_all<=CER_CUTOFF);
+  const noParams=rows.filter(d=>!d.params).map(d=>d.name);
+  const offScale=rows.filter(d=>d.params && d.cer_all>CER_CUTOFF).map(d=>d.name);
+  const svgEl=document.getElementById("scatter");
+  const noteEl=document.getElementById("scatterNote");
+  const segEl=document.getElementById("scaleSeg");
+  const btnFocus=document.getElementById("modeFocus");
+  const btnAll=document.getElementById("modeAll");
+  const ciBtn=document.getElementById("ciToggle");
+  ciBtn.setAttribute("aria-pressed",String(showCIs));
+  ciBtn.querySelector("i").textContent=showCIs?"✓":"";
+
+  if(!allPts.length){
+    svgEl.innerHTML=""; noteEl.innerHTML=""; scatterCtx=null;
+    document.getElementById("legend").innerHTML=`<span style="color:var(--muted)">No models with parameter counts match the active filters.</span>`;
+    return;
+  }
+
+  const focusCand=allPts.filter(d=>d.cer_all<=FOCUS_CER);
+  const hasYCrop=focusCand.length>=3 && focusCand.length<allPts.length;
+  const focusPts=hasYCrop?focusCand:allPts;
+  const focusSplit=detectGapSplit(focusPts);
+  const canToggle=hasYCrop||!!focusSplit;
+  segEl.style.display=canToggle?"inline-flex":"none";
+  if(!canToggle)scatterMode="all";
+  btnFocus.classList.toggle("act",scatterMode==="focus");
+  btnAll.classList.toggle("act",scatterMode==="all");
+  btnFocus.textContent=hasYCrop?`Focused (≤${pf(FOCUS_CER)} CER)`:"Split X";
+  btnAll.textContent=`Full scale (${allPts.length})`;
+
+  const isFocus=scatterMode==="focus";
+  const pts=isFocus?focusPts:allPts;
+  const split=isFocus?focusSplit:null;
+  const botOut=isFocus&&hasYCrop?allPts.filter(d=>d.cer_all>FOCUS_CER):[];
+
+  // Header hint & clean single-line sub-note
+  document.getElementById("scatterHint").textContent=split
+    ?`params (log, broken at ${fmtP(split.lHi)}–${fmtP(split.rLo)} gap) vs CER · hover for 95% CI · click to jump to row`
+    :"params (log) vs CER · hover for 95% CI · click to jump to row";
+  const leftNotes=[], rightNotes=[];
+  if(botOut.length)leftNotes.push(`Below ${pf(FOCUS_CER)} CER: ${botOut.map(d=>`${d.name} (${pf(d.cer_all)})`).join(", ")}`);
+  if(offScale.length)leftNotes.push(`Off-scale >${pf(CER_CUTOFF)}: ${offScale.join(", ")}`);
+  if(noParams.length)rightNotes.push(`Omitted (no param count): ${noParams.join(", ")}`);
+  noteEl.innerHTML=(leftNotes.length?`<span>${leftNotes.join(" · ")}</span>`:"")
+    +(rightNotes.length?`<span>${rightNotes.join(" · ")}</span>`:"");
+
+  // X scale (split or continuous)
+  let X, panels, gapBox=null;
+  if(split){
+    const gapW=26, leftW=Math.round(iw*0.20), rightX=mL+leftW+gapW, rightW=iw-leftW-gapW;
+    const lMin=Math.log10(split.lLo), lMax=Math.log10(split.lHi);
+    const rMin=Math.log10(split.rLo), rMax=Math.log10(split.rHi);
+    X=p=>p<split.threshold
+      ?mL+(Math.log10(p)-lMin)/(lMax-lMin)*leftW
+      :rightX+(Math.log10(p)-rMin)/(rMax-rMin)*rightW;
+    panels=[{x:mL,w:leftW,lo:split.lLo,hi:split.lHi,side:"L"},{x:rightX,w:rightW,lo:split.rLo,hi:split.rHi,side:"R"}];
+    gapBox={x0:mL+leftW-2,y0:mT,x1:rightX+2,y1:mT+ih};
+  }else{
+    const ps=pts.map(d=>d.params);
+    let lo=[...PTICKS].reverse().find(t=>t<=Math.min(...ps))??Math.min(...ps);
+    let hi=PTICKS.find(t=>t>=Math.max(...ps))??Math.max(...ps);
+    if(hi<=lo){
+      const idx=PTICKS.findIndex(t=>t>=lo);
+      lo=PTICKS[Math.max(0,idx-1)]??lo*0.5;
+      hi=PTICKS[Math.min(PTICKS.length-1,idx+1)]??hi*2;
+    }
+    const xmin=Math.log10(lo), xmax=Math.log10(hi);
+    X=p=>mL+(Math.log10(p)-xmin)/(xmax-xmin)*iw;
+    panels=[{x:mL,w:iw,lo,hi,side:"F"}];
+  }
+
+  // Y scale (always anchored at 0.000; dynamic ceiling)
+  const maxCer=Math.max(...pts.map(d=>d.cer_all));
+  const ymax=isFocus&&hasYCrop
+    ?FOCUS_CER
+    :Math.round(Math.max(0.05,Math.ceil(maxCer/(maxCer<=0.08?0.02:0.05))*(maxCer<=0.08?0.02:0.05))*100)/100;
+  const ystep=ymax<=0.08?0.01:ymax<=0.10?0.02:0.05;
+  const Y=v=>mT+(v/ymax)*ih;
+
+  let s="";
+  // Y gridlines & ticks
+  for(let v=0;v<=ymax+1e-9;v+=ystep){
+    const y=Y(v);
+    const major=ystep<0.02?(Math.round(v*100)%2===0):true;
+    const cls=major?"gl":"gl-sub";
+    const op=v===0?' stroke-opacity="0"':"";
+    panels.forEach(pn=>{
+      s+=`<line class="${cls}" x1="${pn.x}" y1="${y.toFixed(1)}" x2="${(pn.x+pn.w).toFixed(1)}" y2="${y.toFixed(1)}"${op}/>`;
+    });
+    s+=`<text class="axtxt" x="${mL-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${pf(v)}</text>`;
+  }
+
+  // X ticks (thin ticks to prevent crowding)
+  const pickTicks=(lo,hi,maxW)=>{
+    const cands=PTICKS.filter(t=>t>=lo&&t<=hi);
+    const out=[];
+    let lastX=-1e9;
+    cands.forEach((t,i)=>{
+      const x=X(t), isEnd=i===0||i===cands.length-1;
+      if(isEnd||x-lastX>=maxW){
+        if(isEnd&&out.length&&x-lastX<maxW*0.72)out.pop();
+        out.push(t); lastX=x;
+      }
+    });
+    return out;
+  };
+  panels.forEach(pn=>{
+    const ticks=pickTicks(pn.lo,pn.hi,pn.side==="L"?34:46);
+    ticks.forEach(p=>{
+      const x=X(p);
+      let anc="middle", dx=0;
+      if(pn.side==="L"&&p===pn.hi){anc="end";dx=-2;}
+      if(pn.side==="R"&&p===pn.lo){anc="start";dx=2;}
+      s+=`<line class="gl-sub" x1="${x.toFixed(1)}" y1="${mT}" x2="${x.toFixed(1)}" y2="${mT+ih}"/>`;
+      s+=`<text class="axtxt" x="${(x+dx).toFixed(1)}" y="${mT+ih+16}" text-anchor="${anc}">${fmtP(p)}</text>`;
+    });
+    s+=`<line class="gl" x1="${pn.x}" y1="${mT+ih}" x2="${(pn.x+pn.w).toFixed(1)}" y2="${mT+ih}"/>`;
+  });
+  s+=`<line class="gl" x1="${mL}" y1="${mT}" x2="${mL}" y2="${mT+ih}"/>`;
+  if(split){
+    const bx=panels[0].x+panels[0].w+(panels[1].x-(panels[0].x+panels[0].w))/2, by=mT+ih;
+    s+=`<line class="brk" x1="${(bx-5).toFixed(1)}" y1="${(by+5).toFixed(1)}" x2="${(bx-1).toFixed(1)}" y2="${(by-5).toFixed(1)}"/>`;
+    s+=`<line class="brk" x1="${(bx+1).toFixed(1)}" y1="${(by+5).toFixed(1)}" x2="${(bx+5).toFixed(1)}" y2="${(by-5).toFixed(1)}"/>`;
+    s+=`<line class="gl-sub" stroke-dasharray="3 3" x1="${(panels[0].x+panels[0].w).toFixed(1)}" y1="${mT}" x2="${(panels[0].x+panels[0].w).toFixed(1)}" y2="${mT+ih}"/>`;
+    s+=`<line class="gl-sub" stroke-dasharray="3 3" x1="${panels[1].x}" y1="${mT}" x2="${panels[1].x}" y2="${mT+ih}"/>`;
+  }
+  s+=`<text class="axlbl" x="${mL+iw/2}" y="${H-5}" text-anchor="middle">${split?`parameters (log scale · axis broken between ${fmtP(split.lHi)} and ${fmtP(split.rLo)})`:"parameters (log scale)"}</text>`;
+  s+=`<text class="axlbl" transform="translate(14,${mT+ih/2}) rotate(-90)" text-anchor="middle">CER · all pages (lower better)</text>`;
+
+  // Hover CI overlap bands (toggled on hover via applyHover)
+  panels.forEach(pn=>{
+    s+=`<rect class="ci-band" x="${pn.x}" y="${mT}" width="${pn.w}" height="0"/>`;
+  });
+
+  // Best-corner cue (tucked into open top-left of main panel; collision-protected)
+  const cueOriginX=split?panels[1].x:mL;
+  const ox=cueOriginX+104, oy=mT+82, topy=mT+20, lx=cueOriginX+18;
+  const cueBox={x0:lx-6,y0:topy-8,x1:ox+8,y1:oy+22};
+
+  // Non-overlapping label placement (CER ascending; no Pareto bias)
+  const ordered=[...pts].sort((a,b)=>a.cer_all-b.cer_all);
+  const placed=[cueBox];
+  const CW=6.35, LH=13.5, PAD=2.5;
+  const boxFor=(x,y,dx,dy,anchor,w)=>{
+    const x0=anchor==="start"?x+dx:anchor==="end"?x+dx-w:x+dx-w/2;
+    const y0=y+dy-LH+3;
+    return {x0,y0,x1:x0+w,y1:y0+LH};
+  };
+  const badBox=(b,d)=>{
+    if(b.x0<mL+2||b.x1>mL+iw+10||b.y0<mT-2||b.y1>mT+ih-2)return true;
+    if(gapBox&&!(b.x1<gapBox.x0||b.x0>gapBox.x1))return true;
+    for(const p of placed){
+      if(!(b.x1+PAD<p.x0||b.x0-PAD>p.x1||b.y1+PAD<p.y0||b.y0-PAD>p.y1))return true;
+    }
+    for(const o of pts){
+      if(o===d)continue;
+      const ox=X(o.params), oy=Y(o.cer_all);
+      if(ox>b.x0-7&&ox<b.x1+7&&oy>b.y0-7&&oy<b.y1+7)return true;
+    }
+    return false;
+  };
+  const direct=[[9,4,"start"],[-9,4,"end"],[0,-11,"middle"],[0,17,"middle"],
+                [8,-9,"start"],[-8,-9,"end"],[8,15,"start"],[-8,15,"end"]];
+  const rings=[];
+  for(const rad of [22,34,48,64]){
+    for(let k=0;k<16;k++){
+      const ang=(k*Math.PI*2)/16, dx=Math.cos(ang)*rad, dy=Math.sin(ang)*rad;
+      const anchor=Math.cos(ang)>0.35?"start":Math.cos(ang)<-0.35?"end":"middle";
+      rings.push([dx,dy+4,anchor]);
+    }
+  }
+  const labelRes=new Map();
+  for(const d of ordered){
+    const x=X(d.params), y=Y(d.cer_all), w=d.name.length*CW+3;
+    const cands=split&&d.params<split.threshold
+      ?[[4,-12,"end"],[9,4,"start"],[-9,4,"end"],[0,-11,"middle"],[4,18,"end"]]
+      :direct;
+    let chosen=null;
+    for(const [dx,dy,anchor] of cands){
+      const b=boxFor(x,y,dx,dy,anchor,w);
+      if(!badBox(b,d)){chosen={dx,dy,anchor,b,leader:false};break;}
+    }
+    if(!chosen&&isFocus){
+      for(const [dx,dy,anchor] of rings){
+        const b=boxFor(x,y,dx,dy,anchor,w);
+        if(!badBox(b,d)){chosen={dx,dy,anchor,b,leader:true};break;}
+      }
+    }
+    if(chosen){placed.push(chosen.b);labelRes.set(d.name,chosen);}
+  }
+
+  let whiskers="", leaders="", dots="", labels="";
+  for(const d of pts){
+    const x=X(d.params), y=Y(d.cer_all);
+    if(d.ci_all){
+      const yLo=Y(Math.max(0,d.ci_all[0])), yHi=Y(Math.min(ymax,d.ci_all[1]));
+      whiskers+=`<g class="ci-g${showCIs?" vis":""}" data-n="${d.name}">`
+        +`<line class="ci-w" x1="${x.toFixed(1)}" y1="${yLo.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yHi.toFixed(1)}"/>`
+        +`<line class="ci-cap" x1="${(x-4).toFixed(1)}" y1="${yLo.toFixed(1)}" x2="${(x+4).toFixed(1)}" y2="${yLo.toFixed(1)}"/>`
+        +`<line class="ci-cap" x1="${(x-4).toFixed(1)}" y1="${yHi.toFixed(1)}" x2="${(x+4).toFixed(1)}" y2="${yHi.toFixed(1)}"/>`
+        +`</g>`;
+    }
+    const ch=labelRes.get(d.name);
+    if(ch&&ch.leader){
+      const cx=Math.max(ch.b.x0-2,Math.min(x,ch.b.x1+2)), cy=Math.max(ch.b.y0+2,Math.min(y,ch.b.y1-2));
+      const vx=cx-x, vy=cy-y, dist=Math.hypot(vx,vy)||1;
+      leaders+=`<line class="ldr" data-n="${d.name}" x1="${(x+vx/dist*6).toFixed(1)}" y1="${(y+vy/dist*6).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}"/>`;
+    }
+    dots+=`<circle class="pt" tabindex="0" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${CATCOL[d.type]}" data-n="${d.name}" aria-label="${d.name}, ${fmtParam(d.params)}, CER ${pf(d.cer_all)}"/>`;
+    if(ch){
+      labels+=`<text class="ptlbl" data-n="${d.name}" x="${(x+ch.dx).toFixed(1)}" y="${(y+ch.dy).toFixed(1)}" text-anchor="${ch.anchor}">${d.name}</text>`;
+    }
+  }
+
+  /* Best-corner cue: soft wash fading out of upper-left plus directional arrows, with no edge
+     asserting a threshold — CI overlap stays the grouping story. */
+  let bg=`<defs><radialGradient id="bwash" cx="0" cy="0" r="0.85"><stop offset="0" stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient><marker id="barw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>`;
+  panels.forEach(pn=>{bg+=`<rect x="${pn.x}" y="${mT}" width="${pn.w}" height="${ih}" fill="url(#bwash)" pointer-events="none"/>`;});
+  const cue=`<path d="M${ox},${topy} L${ox},${oy} L${lx},${oy}" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round" marker-start="url(#barw)" marker-end="url(#barw)" pointer-events="none"/>`
+    +`<text class="ptlbl" x="${ox-8}" y="${topy+8}" text-anchor="end">more accurate</text>`
+    +`<text class="ptlbl" x="${(ox+lx)/2}" y="${oy+16}" text-anchor="middle">smaller</text>`;
+
+  svgEl.innerHTML=bg+s+whiskers+leaders+dots+labels+cue;
+  scatterCtx={pts,Y,ymax};
+
+  const typesPresent=new Set(pts.map(d=>d.type));
+  document.getElementById("legend").innerHTML=Object.entries(CATCOL)
+    .filter(([k])=>typesPresent.has(k))
+    .map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${k}</span>`).join("");
+
+  const tip=document.getElementById("tip");
+  const showPtTip=(d,x,y)=>{
+    const ovl=pts.filter(o=>o!==d&&overlapsCI(o,d)).length;
+    const ciTxt=d.ci_all?` [${pf(d.ci_all[0])}–${pf(d.ci_all[1])}]`:"";
+    tip.innerHTML=`<b>#${RANK.get(d.name)} ${d.name}</b> · ${fmtParam(d.params)}<br>`
+      +`<span class="mono">CER ${pf(d.cer_all)}${ciTxt} · loop ${lp(d.loop)}</span>`
+      +(pts.length>1&&d.ci_all?`<span class="sub">95% CI overlaps ${ovl} visible model${ovl===1?"":"s"} · click for row</span>`:"");
+    tip.style.opacity=1;
+    tip.style.left=Math.min(x+14,innerWidth-290)+"px";
+    tip.style.top=Math.max(8,y-10)+"px";
+  };
+  svgEl.querySelectorAll(".pt").forEach(c=>{
+    const d=pts.find(x=>x.name===c.dataset.n);
+    c.addEventListener("mouseenter",e=>{applyHover(d.name);showPtTip(d,e.clientX,e.clientY);});
+    c.addEventListener("mousemove",e=>{showPtTip(d,e.clientX,e.clientY);});
+    c.addEventListener("mouseleave",()=>{tip.style.opacity=0;applyHover(null);});
+    c.addEventListener("focus",()=>{applyHover(d.name);const r=c.getBoundingClientRect();showPtTip(d,r.right,r.top);});
+    c.addEventListener("blur",()=>{tip.style.opacity=0;applyHover(null);});
+    c.addEventListener("click",()=>jumpToRow(d.name));
+    c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();jumpToRow(d.name);}});
+  });
+}
+
+document.getElementById("modeFocus").addEventListener("click",()=>{if(scatterMode!=="focus"){scatterMode="focus";scatter();}});
+document.getElementById("modeAll").addEventListener("click",()=>{if(scatterMode!=="all"){scatterMode="all";scatter();}});
+document.getElementById("ciToggle").addEventListener("click",()=>{showCIs=!showCIs;scatter();});
 
 /* ---- table ---- */
 let sortK="cer_all",sortDir=1;
 const MAXLOOP=Math.max(...DATA.map(d=>d.loop||0))||1;   // loop bars scale to the worst row
 function render(){
-  const fT=fType.value,fS=fSize.value,fR=fReads.value;
-  let rows=DATA.filter(d=>(!fT||d.type===fT)&&(!fS||sizeBucket(d.params)===fS)&&(!fR||policy(d.furn)===fR));
+  let rows=filteredData().slice();
   const cmp=(a,b)=>{let av=a[sortK],bv=b[sortK];
     if(sortK==="name")return sortDir*av.localeCompare(bv);
     if(av==null)return 1; if(bv==null)return -1; return sortDir*(av-bv);};
@@ -429,9 +723,10 @@ function render(){
   bindRows();
 }
 function bindRows(){
-  const tip=document.getElementById("tip");
   document.querySelectorAll("#body tr[data-n]").forEach(tr=>{
     const d=DATA.find(x=>x.name===tr.dataset.n);
+    tr.addEventListener("mouseenter",()=>applyHover(d.name));
+    tr.addEventListener("mouseleave",()=>applyHover(null));
     tr.addEventListener("click",(e)=>{
       if(e.target.closest("a"))return;   // model link: navigate, don't expand
       const nx=tr.nextElementSibling;
@@ -444,7 +739,7 @@ function bindRows(){
     });
   });
 }
-["fType","fSize","fReads"].forEach(id=>document.getElementById(id).addEventListener("change",render));
+["fType","fSize","fReads"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{render();scatter();}));
 /* drop filter options no model in DATA matches, so no choice ever returns an empty table.
    Self-correcting: an option reappears as soon as a model of that kind is on the board. */
 (function(){
