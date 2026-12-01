@@ -1,0 +1,99 @@
+{
+  "producer": "davanstrien/uv-scripts ocr/granite-docling-v2-saturate.py via saturate on HF Jobs",
+  "run_id": "granite-docling-v2-2b-2048px-2026-12-01",
+  "script": "davanstrien/uv-scripts/ocr/granite-docling-v2-saturate.py",
+  "script_commit": "663531561e37ef4e6df0b9e81d64954a08ee6e54",
+  "benchmark_dataset": "davanstrien/bhl-eval-impact-full-2165-v1",
+  "benchmark_resolved_revision": "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+  "benchmark_page_set_fingerprint": "411a92e4a0e490711dff5875f75363255f2279232c0635fdb162ba4b199da9fd",
+  "model": "ibm-granite/granite-docling-v2-2b",
+  "model_revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+  "prompt": "<doclang>",
+  "settings": {
+    "model": "ibm-granite/granite-docling-v2-2b",
+    "context": 32768,
+    "serve_args": [
+      "--model-impl",
+      "transformers",
+      "--max-num-batched-tokens",
+      "16384",
+      "--limit-mm-per-prompt",
+      "{\"image\": 1}"
+    ],
+    "mtp_args": [
+      "--speculative-config",
+      "{\"method\": \"mtp\", \"num_speculative_tokens\": 3}"
+    ],
+    "longest_edge": 2048,
+    "pages_per_gib": 6,
+    "api_servers": 4,
+    "api_servers_min_cores": 12,
+    "max_tokens": 16384,
+    "temperature": 0.0,
+    "skip_special_tokens": false
+  },
+  "postproc_version": "3",
+  "norm_version": "2026-11-30a",
+  "scorer_version": "3.0",
+  "job": {
+    "id": "6b0ef19b54072e8b7174ec6a",
+    "created_at": "2026-12-01 16:11:07.590000+00:00",
+    "started_at": "2026-12-01 16:11:12.807000+00:00",
+    "finished_at": "2026-12-01 16:22:04.610000+00:00",
+    "docker_image": "ghcr.io/astral-sh/uv:python3.12-bookworm",
+    "space_id": null,
+    "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+    "command": [
+      "uv",
+      "run",
+      "/data/granite-docling-v2-saturate.py",
+      "davanstrien/bhl-eval-impact-full-2165-v1",
+      "hf://buckets/davanstrien/bhl-ocr-runs/granite-docling-v2-2b-2048px-2026-12-01",
+      "--revision",
+      "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+      "--id-column",
+      "PageID",
+      "--model-revision",
+      "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+      "--longest-edge",
+      "2048"
+    ],
+    "arguments": [],
+    "environment": {
+      "VLLM_USE_DEEP_GEMM": "0",
+      "VLLM_USE_FLASHINFER_SAMPLER": "0"
+    },
+    "secrets": [
+      "HF_TOKEN"
+    ],
+    "flavor": "rtx-pro-6000",
+    "labels": {
+      "name": "bhl-granite-docling-v2-2b-2048px"
+    },
+    "volumes": [
+      "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261201T161103-38ff48')"
+    ],
+    "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+    "durations": "JobDurations(scheduling_secs=5, running_secs=651, total_secs=657)",
+    "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+    "endpoint": "https://huggingface.co",
+    "url": "https://huggingface.co/jobs/davanstrien/6b0ef19b54072e8b7174ec6a"
+  },
+  "outputs": {
+    "consolidated": "data/full-2026-08/consolidated/granite-docling-v2-2b.parquet",
+    "rows": 2165,
+    "unique_page_ids": 2165,
+    "sha256": "40499d7a740cb6b8f6eab0294a461adf9658918516b32eb5f89f56e5fdac07f0"
+  },
+  "runtime_versions": {
+    "vllm": "0.34.1rc1.dev394+g74fe4c1b3",
+    "vllm_wheel_index": "https://wheels.vllm.ai/74fe4c1b3d441352da098039a868f12a49529ee4",
+    "transformers": "5.23.0",
+    "docling_core": "2.109.0",
+    "saturate": "0.3.4"
+  },
+  "notes": [
+    "First board row driven directly by a pinned external uv-scripts recipe (davanstrien/uv-scripts#218, #219) rather than a local drivers/ copy. Job 6b0ef19b54072e8b7174ec6a ran PR #219 head bd544b2, verified byte-identical on ocr/granite-docling-v2-saturate.py to merged main commit 663531561e37ef4e6df0b9e81d64954a08ee6e54.",
+    "Downscaled client-side to --longest-edge 2048 (never upscaled), consistent with the model card's 144 DPI rendering guidance and the existing BHL driver clamp convention. An initial un-resized run (Job 6b0edc046c5d61fff1933c8e) sent raw 300-400 DPI BHL scans (~2500x3400 px), pushing 715 of 2,165 pages into the processor's 49-tile (12,660-token) mode where the model silently omitted 450-700 character mid-paragraph spans and produced 1 malformed XML page (PageID 8966806), scoring 0.0401 (rank 12) at 2.21 pages/s. Capping at 2048 px brought those pages to the 3x4+1 (3,368-token) grid, eliminated the mid-paragraph omissions and XML failure (0/2,165 parse errors), improved CER to 0.0302 (rank 2), and sped inference to 4.99 pages/s (434 s)."
+  ]
+}

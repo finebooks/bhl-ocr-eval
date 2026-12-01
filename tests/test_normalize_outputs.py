@@ -232,6 +232,35 @@ def test_doctags_to_markdown_keeps_furniture_and_drops_picture_placeholders():
     assert "<!-- image -->" not in out
 
 
+def test_granite_doclang_to_markdown_handles_empty_without_error():
+    assert NO.granite_doclang_to_markdown("") == ""
+
+
+def test_granite_doclang_to_markdown_drops_placeholders_and_picture_labels():
+    pytest.importorskip("docling_core.transforms.deserializer.doclang")
+    raw = (
+        '<doclang>'
+        '<page_header><layer value="furniture"/><location value="10"/><location value="10"/>'
+        '<location value="400"/><location value="30"/>RUNNING HEAD</page_header>'
+        '<picture><label value="natural_image"/><location value="40"/><location value="40"/>'
+        '<location value="200"/><location value="200"/></picture>'
+        '<text><location value="20"/><location value="220"/><location value="480"/><location value="260"/>'
+        'Reeve &amp; Benham</text>'
+        '</doclang>'
+    )
+    out = NO.granite_doclang_to_markdown(raw)
+    assert out == "Reeve & Benham"
+    assert "RUNNING HEAD" not in out
+    assert "Natural image" not in out
+    assert "<!-- image -->" not in out
+
+
+def test_granite_doclang_to_markdown_scores_malformed_xml_as_empty():
+    pytest.importorskip("docling_core.transforms.deserializer.doclang")
+    bad = '<doclang><heading level="2"><location value="0"/><location value="0"/><location value="10"/><location value="10"/>Oops</text></doclang>'
+    assert NO.granite_doclang_to_markdown(bad) == ""
+
+
 # ---------------------------------------------------------------------------
 # Registry + resolution
 # ---------------------------------------------------------------------------
@@ -260,6 +289,7 @@ def test_registry_covers_the_markdown_producing_drivers():
         "nvidia/Nemotron-3.5-Parse",
         "ATH-MaaS/OvisOCR3", "SoMarkAI/OXR-1.0", "baidu/Unlimited-OCR-2",
         "openbmb/MiniCPM-OCR-1.0", "datalab-to/surya-ocr-2.5",
+        "ibm-granite/granite-docling-v2-2b",
     }
 
 
