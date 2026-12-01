@@ -24,17 +24,17 @@ excluded from that row's other aggregates; or
 | Rank | Model | CER all pages | 95% CI | CER reading | 95% CI | Content CER | Sparse/blank CER | Recall | Loop % |
 |---:|---|---:|---|---:|---|---:|---:|---:|---:|
 | 1 | **datalab-to/chandra-ocr-2** (new) | 0.0213 | [0.0151, 0.0278] | 0.0213 | [0.0151, 0.0278] | 0.0184 | 3.14 | 0.9810 | 0.09 |
-| 2 | **lightonai/LightOnOCR-3-4B** (new) | 0.0307 | [0.0225, 0.0389] | 0.0246 | [0.0184, 0.0303] | 0.0225 | 2.28 | 0.9711 | 0.42 |
-| 3 | ATH-MaaS/OvisOCR2 | 0.0325 | [0.0246, 0.0390] | 0.0300 | [0.0232, 0.0356] | 0.0275 | 2.79 | 0.9614 | 2.54 |
-| 4 | **baidu/Unlimited-OCR-2** (new) | 0.0328 | [0.0258, 0.0415] | 0.0328 | [0.0258, 0.0415] | 0.0310 | 1.90 | 0.9675 | 0.14 |
-| 5 | rednote-hilab/dots.mocr | 0.0329 | [0.0137, 0.0532] | 0.0210 | [0.0136, 0.0281] | 0.0188 | 2.23 | 0.9837 | 0.88 |
-| 6 | **openbmb/MiniCPM-OCR-1.0** (new) | 0.0333 | [0.0151, 0.0468] | 0.0333 | [0.0151, 0.0468] | 0.0312 | 2.29 | 0.9634 | 0.00 |
-| 7 | **tiiuae/Falcon-OCR@v1.5** (new) | 0.0335 | [0.0254, 0.0425] | 0.0301 | [0.0241, 0.0365] | 0.0281 | 2.31 | 0.9713 | 0.88 |
-| 8 | kraken/PP-OCRv6-medium | 0.0338 | [0.0238, 0.0442] | 0.0338 | [0.0238, 0.0442] | 0.0316 | 2.34 | 0.9763 | 0.00 |
-| 9 | **datalab-to/surya-ocr-2.5** (new) | 0.0350 | [0.0299, 0.0412] | 0.0350 | [0.0299, 0.0412] | 0.0326 | 2.62 | 0.9672 | 0.00 |
-| 10 | allenai/olmOCR-2-7B-1025-FP8 | 0.0370 | [0.0128, 0.0543] | 0.0278 | [0.0121, 0.0439] | 0.0259 | 1.96 | 0.9573 | 0.55 |
-| 11 | **ATH-MaaS/OvisOCR3** (new) | 0.0377 | [0.0291, 0.0467] | 0.0373 | [0.0280, 0.0466] | 0.0275 | 10.38 | 0.9650 | 0.46 |
-| 12 | **ibm-granite/granite-docling-v2-2b** (new) | 0.0401 | [0.0283, 0.0517] | 0.0401 | [0.0283, 0.0517] | 0.0383 | 2.01 | 0.9495 | 0.00 |
+| 2 | **ibm-granite/granite-docling-v2-2b** (new) | 0.0302 | [0.0173, 0.0396] | 0.0302 | [0.0173, 0.0396] | 0.0283 | 2.03 | 0.9605 | 0.00 |
+| 3 | **lightonai/LightOnOCR-3-4B** (new) | 0.0307 | [0.0225, 0.0389] | 0.0246 | [0.0184, 0.0303] | 0.0225 | 2.28 | 0.9711 | 0.42 |
+| 4 | ATH-MaaS/OvisOCR2 | 0.0325 | [0.0246, 0.0390] | 0.0300 | [0.0232, 0.0356] | 0.0275 | 2.79 | 0.9614 | 2.54 |
+| 5 | **baidu/Unlimited-OCR-2** (new) | 0.0328 | [0.0258, 0.0415] | 0.0328 | [0.0258, 0.0415] | 0.0310 | 1.90 | 0.9675 | 0.14 |
+| 6 | rednote-hilab/dots.mocr | 0.0329 | [0.0137, 0.0532] | 0.0210 | [0.0136, 0.0281] | 0.0188 | 2.23 | 0.9837 | 0.88 |
+| 7 | **openbmb/MiniCPM-OCR-1.0** (new) | 0.0333 | [0.0151, 0.0468] | 0.0333 | [0.0151, 0.0468] | 0.0312 | 2.29 | 0.9634 | 0.00 |
+| 8 | **tiiuae/Falcon-OCR@v1.5** (new) | 0.0335 | [0.0254, 0.0425] | 0.0301 | [0.0241, 0.0365] | 0.0281 | 2.31 | 0.9713 | 0.88 |
+| 9 | kraken/PP-OCRv6-medium | 0.0338 | [0.0238, 0.0442] | 0.0338 | [0.0238, 0.0442] | 0.0316 | 2.34 | 0.9763 | 0.00 |
+| 10 | **datalab-to/surya-ocr-2.5** (new) | 0.0350 | [0.0299, 0.0412] | 0.0350 | [0.0299, 0.0412] | 0.0326 | 2.62 | 0.9672 | 0.00 |
+| 11 | allenai/olmOCR-2-7B-1025-FP8 | 0.0370 | [0.0128, 0.0543] | 0.0278 | [0.0121, 0.0439] | 0.0259 | 1.96 | 0.9573 | 0.55 |
+| 12 | **ATH-MaaS/OvisOCR3** (new) | 0.0377 | [0.0291, 0.0467] | 0.0373 | [0.0280, 0.0466] | 0.0275 | 10.38 | 0.9650 | 0.46 |
 | 13 | **lightonai/LightOnOCR-3-0.8B** (new) | 0.0437 | [0.0343, 0.0514] | 0.0364 | [0.0259, 0.0463] | 0.0337 | 2.80 | 0.9660 | 0.88 |
 | 14 | PaddlePaddle/PaddleOCR-VL-1.6 | 0.0476 | [0.0332, 0.0606] | 0.0392 | [0.0258, 0.0499] | 0.0366 | 2.69 | 0.9415 | 6.47 |
 | 15 | rednote-hilab/dots.ocr | 0.0483 | [0.0265, 0.0762] | 0.0223 | [0.0155, 0.0294] | 0.0207 | 1.79 | 0.9704 | 3.88 |
@@ -548,32 +548,39 @@ Same pinned benchmark, norm (`2026-11-30a`), scorer (`3.0`) and post-processing 
 the rest of the board. Combining all 28 scorecards reproduces all 27 earlier rows with zero diffs.
 Provenance: `data/full-2026-08/provenance/granite-docling-v2-2b.json`.
 
-**ibm-granite/granite-docling-v2-2b (12th, 0.0401 [0.0283, 0.0517]).** IBM's successor to
+**ibm-granite/granite-docling-v2-2b (2nd, 0.0302 [0.0173, 0.0396]).** IBM's successor to
 SmolDocling-256M (27th, 0.1252, 5.22% loops): 2.684B measured parameters in safetensors including
 its three built-in MTP speculative-decoding heads (the model card lists 2.2B). Error drops by more
-than 3× over SmolDocling with **0.00% loops** (all 2,165 pages finish with `stop`), strong sparse/blank
-behaviour (`2.01`, near the top of the board), low median page CER (`0.0074`), strong French
-(`0.0132`), and `98.5%` footnote token recall (`39.9%` on captions). Its CI overlaps every row
-from 2nd through 19th (leaving only Chandra-OCR-2 clearly separated above it).
+than 4× over SmolDocling with **0.00% loops** (all 2,165 pages finish with `stop`, **0** DocLang XML
+parse errors — the highest-ranked zero-loop row on the board), strong sparse/blank behaviour (`2.03`,
+ahead of Chandra-OCR-2's `3.14` and LightOnOCR-3-4B's `2.28`), low median page CER (`0.0062`),
+strong French (`0.0137`, ahead of Chandra-OCR-2's `0.0148`), Latin (`0.0547`) close to
+Chandra-OCR-2 (`0.0530`), and `98.7%` footnote token recall (`40.6%` on captions). Its CI overlaps
+the entire top tier from 1st through 12th.
 
-Why its micro CER (`0.0401`) sits well above its `0.0074` median: deletions account for 57% of all
-edits (`70,516` of `124,430`), concentrated on index and table pages. On multi-column natural-history
-indexes (`Conchologia`, `Birds`), the model reads columns in the right order without interleaving,
-but converts dot-leader entries (`Mindoroensis, Brod. ....... IV. 15`) into clean OTSL table cells
-without dot leaders (~1,200–1,500 deleted dots per index page, plus occasional single-row column
-shifts). One page (`PageID 8966806`) emitted a mismatched closing tag (`<heading level="2">…</text>`)
-that failed strict DocLang XML deserialization and scored empty per IBM's model-card scoring rule
-(XML tag recovery via `lxml` moves the row by `-0.0009` to `0.0392`, same rank).
+**Input resolution matters dramatically.** Feeding raw 300–400 DPI BHL scans (`~2500×3400` px)
+without client-side downscaling pushes 715 of 2,165 pages into Granite's 49-tile (`12,660` prompt
+tokens) dense-tiling mode, where the model silently drops 450–700 character spans out of the middle
+of clean paragraphs (`birdsofgreatbrit02butl` `0.0469`, `daschitinskelett00prel` `0.0514`, 1 malformed
+XML page `8966806`, overall `0.0401` / rank 12 at `2.21 pages/s`). Downscaling client-side to
+`--longest-edge 2048` (never upscaled, matching the model card's 144 DPI guidance and the existing
+BHL driver clamp convention) moves those pages onto the `3×4 + 1` (`3,368`-token) grid, eliminating
+the mid-paragraph omissions and XML failure (`birdsofgreatbrit02butl` `0.0138`,
+`daschitinskelett00prel` `0.0231`, overall `0.0302` / rank 2) while more than doubling throughput.
+Remaining deletions (`45,392` of `95,782` edits, `47.4%`) are concentrated on multi-column
+natural-history index pages (`Conchologia`, `Birds`), where Granite reads columns in the right order
+without interleaving but converts dot-leader lines (`Mindoroensis, Brod. ....... IV. 15`) into clean
+OTSL table cells without dot leaders (~1,000–1,300 deleted dots per index page).
 
 The model outputs DocLang XML (`<doclang>` prompt, `skip_special_tokens=False`, temperature 0,
 `max_tokens=16384`). The normalizer converts raw DocLang via `docling-core` (`2.109.0`, default
 `BODY` layer, keeping page headers/footers dropped like Chandra-OCR-2 and IBM's card snippet;
 `image_placeholder=""`, `include_picture_classification=False` to drop synthetic `"Natural image"` /
-`"Picture group"` labels, and `escape_html=False` to avoid `&amp;` re-escaping). A diagnostic export
-including `FURNITURE` scores `0.0453` (`furn 0.8832`). This is the first board row driven directly
-by a pinned external `uv-scripts` recipe (`davanstrien/uv-scripts@dadc1e2:ocr/granite-docling-v2-saturate.py`,
-declared via `driver_source` in `models.toml`) rather than a copied file in `drivers/`. 2,165 pages
-took 16.3 minutes of inference (`2.21 pages/s`) on one RTX PRO 6000 with 3-token MTP. Apache-2.0.
+`"Picture group"` labels, and `escape_html=False` to avoid `&amp;` re-escaping). This is the first
+board row driven directly by a pinned external `uv-scripts` recipe
+(`davanstrien/uv-scripts@6635315:ocr/granite-docling-v2-saturate.py`, declared via `driver_source`
+in `models.toml`) rather than a copied file in `drivers/`. 2,165 pages took 7.2 minutes of inference
+(`4.99 pages/s`, `434 s`) on one RTX PRO 6000 with 3-token MTP. Apache-2.0.
 
 ## Caveats
 

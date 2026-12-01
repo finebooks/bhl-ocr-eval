@@ -173,7 +173,7 @@ params = 2.684
 slug = "granite-docling-v2-2b"
 ["ibm-granite/granite-docling-v2-2b".driver_source]
 repo = "davanstrien/uv-scripts"
-commit = "dadc1e2cc1c47b4082e2f557e4d677fbb84a8c8a"
+commit = "663531561e37ef4e6df0b9e81d64954a08ee6e54"
 path = "ocr/granite-docling-v2-saturate.py"
 
 # kraken's PP-OCRv6 (Benjamin Kiessling's from-scratch retrain on historical ATR corpora —
