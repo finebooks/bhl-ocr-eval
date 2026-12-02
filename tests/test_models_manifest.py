@@ -101,6 +101,7 @@ def test_bake_leaderboard_and_emit_provenance_read_manifest(monkeypatch):
     assert by_slug["tesseract"]["driver"] == "tesseract-port.py"
     assert "tesseract-port.py" in ERP._in_process_drivers()
     assert "surya-ocr25-port.py" in ERP._in_process_drivers()
+    assert "liteparse-ocria-nano-port.py" in ERP._in_process_drivers()
     assert "chandra-ocr2-port.py" not in ERP._in_process_drivers()
 
     # Overriding driver_name must decide `in-process` vs `via saturate` from the driver, not the slug.
