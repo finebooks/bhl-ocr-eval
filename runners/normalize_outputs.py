@@ -829,6 +829,11 @@ REGISTRY = {
     # transform changed, and the leaderboard refuses mixed stamps, so a bump would force a
     # no-op re-normalize of every cached run.
     "kraken/PP-OCRv6-medium": (strip_outer_whitespace,),
+    # liteparse-ocria-nano-port.py — strip only, for the same reasons as kraken above. The driver
+    # stores LiteParse's own Markdown rendering verbatim; it emits no fence, no grounding syntax
+    # and no thinking block. NO require_non_empty: OCRia's line detector finds nothing on a blank
+    # leaf and "" is the correct transcription there. Registered without a POSTPROC_VERSION bump.
+    "llamaindex/OCRia-nano-1": (strip_outer_whitespace,),
     # lighton-ocr2-port.py — strip only. Both sources agree and neither does anything else: the
     # upstream saturate driver's `parse` stored `content.strip()`, the offline recipe stored
     # `output.outputs[0].text.strip()`, and the model card gives no post-processing guidance at
