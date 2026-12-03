@@ -1,0 +1,68 @@
+{
+  "producer": "davanstrien/uv-scripts ocr/paddleocr-vl-1.8.py in-process (no saturate pump) on HF Jobs",
+  "run_id": "paddleocr-vl-18-2026-12",
+  "script": "davanstrien/uv-scripts/ocr/paddleocr-vl-1.8.py",
+  "script_commit": "fb8ccebbffbe2679293a08ccab9e0a98eaffadab",
+  "benchmark_dataset": "davanstrien/bhl-eval-impact-full-2165-v1",
+  "benchmark_resolved_revision": "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+  "benchmark_page_set_fingerprint": "411a92e4a0e490711dff5875f75363255f2279232c0635fdb162ba4b199da9fd",
+  "model": "PaddlePaddle/PaddleOCR-VL-1.8",
+  "model_revision": "ca6cbfe01cd8f7a226fdc4d0fcfed35f81695e0f",
+  "prompt": null,
+  "settings": null,
+  "postproc_version": "3",
+  "norm_version": "2026-11-30a",
+  "scorer_version": "3.0",
+  "settings_note": "No SERVING dict: this row is not a saturate/vLLM driver. Serving parameters are whatever the job command and image pin \u2014 see `job` below.",
+  "job": {
+    "id": "6b117e5beac0109646ac22d7",
+    "created_at": "2026-12-03 14:36:11.726000+00:00",
+    "started_at": "2026-12-03 14:37:39.145000+00:00",
+    "finished_at": "2026-12-03 15:09:13.027000+00:00",
+    "docker_image": "cr.hf.co/davanstrien/paddleocr-vl-1.8:1.8-vllm-0.30.0",
+    "space_id": null,
+    "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+    "command": [
+      "uv",
+      "run",
+      "/data/paddleocr-vl-1.8.py",
+      "davanstrien/bhl-eval-impact-full-2165-v1",
+      "davanstrien/bhl-paddleocr-vl-1.8-footnotes",
+      "--revision",
+      "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+      "--model-revision",
+      "ca6cbfe01cd8f7a226fdc4d0fcfed35f81695e0f",
+      "--private",
+      "--keep-labels",
+      "footnote",
+      "aside_text",
+      "--save-blocks",
+      "--gpu-memory-utilization",
+      "0.85",
+      "--verbose"
+    ],
+    "arguments": [],
+    "environment": {},
+    "secrets": [
+      "HF_TOKEN"
+    ],
+    "flavor": "rtx-pro-6000",
+    "labels": {
+      "name": "bhl-paddleocr-vl-1-8-footnotes"
+    },
+    "volumes": [
+      "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261203T143607-ee8fed')"
+    ],
+    "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+    "durations": "JobDurations(scheduling_secs=87, running_secs=1893, total_secs=1981)",
+    "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+    "endpoint": "https://huggingface.co",
+    "url": "https://huggingface.co/jobs/davanstrien/6b117e5beac0109646ac22d7"
+  },
+  "outputs": {
+    "consolidated": "data/full-2026-08/consolidated/paddleocr-vl-18.parquet",
+    "rows": 2165,
+    "unique_page_ids": 2165,
+    "sha256": "31d463da586f4a48b8bc7c6c7f8a4d8fc48f74d59f0633e139e4173ba5efd8ef"
+  }
+}

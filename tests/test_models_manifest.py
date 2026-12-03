@@ -153,3 +153,28 @@ def test_emit_provenance_supports_external_driver_source(monkeypatch, tmp_path):
     assert rec["producer"] == "davanstrien/uv-scripts ocr/ext-saturate.py via saturate on HF Jobs"
     assert rec["prompt"] == "<doclang>"
     assert rec["settings"] == {"model": "org/ext", "temperature": 0.0}
+
+    # External driver_source with in_process=True must emit "in-process (no saturate pump)" and
+    # omit SERVING even when no local drivers/ file exists.
+    monkeypatch.setattr(
+        ERP,
+        "_models_by_slug",
+        lambda: {
+            "ext-inproc": {
+                "display": "Ext InProc",
+                "type": "specialist",
+                "slug": "ext-inproc",
+                "in_process": True,
+                "driver_source": {
+                    "repo": "davanstrien/uv-scripts",
+                    "commit": sha,
+                    "path": "ocr/ext-inproc.py",
+                },
+            }
+        },
+    )
+    inproc = ERP.build("ext-inproc", "org/inproc", ["j2"], "mrev2", plan, {})
+    assert inproc["script"] == "davanstrien/uv-scripts/ocr/ext-inproc.py"
+    assert inproc["script_commit"] == sha
+    assert inproc["producer"] == "davanstrien/uv-scripts ocr/ext-inproc.py in-process (no saturate pump) on HF Jobs"
+    assert inproc["settings"] is None and inproc["prompt"] is None

@@ -231,7 +231,9 @@ def main():
         return job.get("slug") or job["driver"].replace("-port.py", "").replace(".py", "")
 
     slug_to_model = {job_slug(j): j["model"] for j in plan["jobs"]}
-    slug_to_driver = {job_slug(j): j["driver"] for j in plan["jobs"] if "slug" in j}
+    slug_to_driver = {
+        job_slug(j): j["driver"] for j in plan["jobs"] if "slug" in j and "driver" in j
+    }
 
     # Resolved, because the summary lines below print paths relative to ROOT and `relative_to`
     # raises on a relative argument — passing `--out data/…` used to crash AFTER writing every
