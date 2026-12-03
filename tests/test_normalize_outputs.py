@@ -727,3 +727,8 @@ def test_paddleocr_vl_18_drops_figure_placeholders_and_keeps_captions_and_tables
         NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"),
     )[0] == ""
     assert NO.apply_transforms("", NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"))[0] == ""
+    # Single-line tags only (no cross-newline match) and linear time on adversarial whitespace.
+    multiline = f'<img\n\nsrc="{crop1}" />'
+    assert NO.paddleocr_vl_drop_image_placeholders(multiline) == multiline
+    adversarial = f'<img{" " * 2000} alt="{crop1}"'
+    assert NO.paddleocr_vl_drop_image_placeholders(adversarial) == adversarial

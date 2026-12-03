@@ -178,3 +178,20 @@ def test_emit_provenance_supports_external_driver_source(monkeypatch, tmp_path):
     assert inproc["script_commit"] == sha
     assert inproc["producer"] == "davanstrien/uv-scripts ocr/ext-inproc.py in-process (no saturate pump) on HF Jobs"
     assert inproc["settings"] is None and inproc["prompt"] is None
+
+    # main() must accept a plan job with slug + model and no local "driver" key.
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(json.dumps({
+        **plan,
+        "jobs": [{"slug": "ext-inproc", "model": "org/inproc"}],
+    }))
+    job_map = tmp_path / "job-map.tsv"
+    job_map.write_text("ext-inproc\tj2\tmrev2\n")
+    out_dir = tmp_path / "prov"
+    monkeypatch.setattr(sys, "argv", [
+        "emit_run_provenance.py", "--plan", str(plan_file), "--job-map", str(job_map), "--out", str(out_dir),
+    ])
+    ERP.main()
+    written = json.loads((out_dir / "ext-inproc.json").read_text())
+    assert written["producer"] == "davanstrien/uv-scripts ocr/ext-inproc.py in-process (no saturate pump) on HF Jobs"
+    assert written["script"] == "davanstrien/uv-scripts/ocr/ext-inproc.py"

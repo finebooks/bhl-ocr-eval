@@ -258,9 +258,11 @@ def main():
         path.write_text(json.dumps(record, indent=2, sort_keys=False) + "\n")
         pinned = "pinned" if record["model_revision"] else "NO MODEL REVISION"
         served = "SERVING" if record["settings"] else "no SERVING"
-        print(f"  {slug:20s} {pinned:18s} {served:12s} -> {path.relative_to(ROOT)}")
+        shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        print(f"  {slug:20s} {pinned:18s} {served:12s} -> {shown}")
         written.append(slug)
-    print(f"\n{len(written)} provenance files -> {out_dir.relative_to(ROOT)}")
+    shown_dir = out_dir.relative_to(ROOT) if out_dir.is_relative_to(ROOT) else out_dir
+    print(f"\n{len(written)} provenance files -> {shown_dir}")
 
 
 if __name__ == "__main__":

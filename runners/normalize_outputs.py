@@ -747,8 +747,11 @@ def oxr_drop_image_links(text: str) -> str:
 
 _PADDLE_CROP_PATH = r'imgs/img_in_[a-z_]+_box_\d+_\d+_\d+_\d+\.(?:jpg|jpeg|png)'
 _PADDLE_CROP_SRC = rf'(?:"{_PADDLE_CROP_PATH}"|\'{_PADDLE_CROP_PATH}\')'
+# Strictly disjoint token classes before `src=` keep matching linear O(n) even on adversarial
+# whitespace runs, stay single-line, and still reject `data-src=`.
+_PADDLE_IMG_ATTRS = r'(?:[ \t]+[^\s>\n]+)*[ \t]+'
 _PADDLE_DIV_IMG_CORE = (
-    rf'<div(?:\s[^>\n]*)?>\s*<img(?:\s+[^>\n]*?)?\s+src={_PADDLE_CROP_SRC}[^>\n]*/?>\s*</div>'
+    rf'<div(?:[ \t][^>\n]*)?>[ \t]*<img{_PADDLE_IMG_ATTRS}src={_PADDLE_CROP_SRC}[^>\n]*/?>[ \t]*</div>'
 )
 _PADDLE_DIV_IMG_BLOCK = re.compile(
     rf'(?:(?:\n[ \t]*){{2,}})?{_PADDLE_DIV_IMG_CORE}'
@@ -757,7 +760,7 @@ _PADDLE_DIV_IMG_BLOCK = re.compile(
 )
 _PADDLE_DIV_IMG = re.compile(_PADDLE_DIV_IMG_CORE, re.I)
 _PADDLE_BARE_IMG = re.compile(
-    rf'<img(?:\s+[^>\n]*?)?\s+src={_PADDLE_CROP_SRC}[^>\n]*/?>',
+    rf'<img{_PADDLE_IMG_ATTRS}src={_PADDLE_CROP_SRC}[^>\n]*/?>',
     re.I,
 )
 
@@ -777,6 +780,8 @@ def paddleocr_vl_drop_image_placeholders(text: str) -> str:
     Registered without a POSTPROC_VERSION bump, following tiiuae/Falcon-OCR and
     openbmb/MiniCPM-OCR-1.0: a new model's first rules are part of the version it is born under.
     """
+    if "img_in_" not in text.lower():
+        return text.strip()
     text = _PADDLE_DIV_IMG_BLOCK.sub("\n\n", text)
     text = _PADDLE_DIV_IMG.sub("", text)
     text = _PADDLE_BARE_IMG.sub("", text)

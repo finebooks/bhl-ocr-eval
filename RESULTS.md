@@ -563,11 +563,11 @@ the entire top tier from 1st through 13th.
 without client-side downscaling pushes 715 of 2,165 pages into Granite's 49-tile (`12,660` prompt
 tokens) dense-tiling mode, where the model silently drops 450–700 character spans out of the middle
 of clean paragraphs (`birdsofgreatbrit02butl` `0.0469`, `daschitinskelett00prel` `0.0514`, 1 malformed
-XML page `8966806`, overall `0.0401` / rank 12 at `2.21 pages/s`). Downscaling client-side to
+XML page `8966806`, overall `0.0401` / rank 12 when added at `2.21 pages/s`). Downscaling client-side to
 `--longest-edge 2048` (never upscaled, matching the model card's 144 DPI guidance and the existing
 BHL driver clamp convention) moves those pages onto the `3×4 + 1` (`3,368`-token) grid, eliminating
 the mid-paragraph omissions and XML failure (`birdsofgreatbrit02butl` `0.0138`,
-`daschitinskelett00prel` `0.0231`, overall `0.0302` / rank 2) while more than doubling throughput.
+`daschitinskelett00prel` `0.0231`, overall `0.0302` / rank 2 when added) while more than doubling throughput.
 Remaining deletions (`45,392` of `95,782` edits, `47.4%`) are concentrated on multi-column
 natural-history index pages (`Conchologia`, `Birds`), where Granite reads columns in the right order
 without interleaving but converts dot-leader lines (`Mindoroensis, Brod. ....... IV. 15`) into clean
