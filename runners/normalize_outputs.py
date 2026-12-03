@@ -745,6 +745,31 @@ def oxr_drop_image_links(text: str) -> str:
     return _MARKDOWN_IMAGE_LINK.sub("", text)
 
 
+_PADDLE_IMG_BLOCK = re.compile(
+    r'^<div style="text-align: center;">'
+    r'<img src="imgs/img_in_[a-z_]+_box_\d+_\d+_\d+_\d+\.(?:jpg|jpeg|png)"[^>\n]*/></div>$'
+)
+
+
+def paddleocr_vl_drop_image_placeholders(text: str) -> str:
+    """Drop PaddleOCR-VL figure crop placeholders (`<div ...><img src="imgs/img_in_*_box_*.jpg" /></div>`).
+
+    PaddleOCRVL's `res.markdown` represents every detected image/figure region as a standalone
+    `<div style="text-align: center;"><img src="imgs/img_in_image_box_x1_y1_x2_y2.jpg" ... /></div>`
+    block pointing to an unsaved local crop. That is a placeholder, not transcription — same
+    decision and block-filter shape as `drop_bbox_blocks` (OvisOCR2/3), `oxr_drop_image_links`
+    (OXR-1.0, MiniCPM-OCR-1.0), `unlimited_ocr2_to_markdown`, and `chandra_html_to_markdown`'s
+    `include_images=False`. Non-image `<div>` captions, HTML `<table>` blocks, and unrelated blank
+    lines stay untouched.
+
+    Registered without a POSTPROC_VERSION bump, following tiiuae/Falcon-OCR and
+    openbmb/MiniCPM-OCR-1.0: a new model's first rules are part of the version it is born under.
+    """
+    return "\n\n".join(
+        b for b in text.split("\n\n") if not _PADDLE_IMG_BLOCK.match(b.strip())
+    ).strip()
+
+
 # Unlimited-OCR-2's block markup. Anything matching after Baidu's converter ran is markup it did
 # not model, and the scored column must not carry it (same fail-loud rule as Unlimited-OCR).
 UOCR2_RESIDUAL_RE = re.compile(r"<\s*/?\s*(?:BLOCK|FORK|PAGE|MERGE|LEVEL)\b[^>]*>|<\s*[|｜][^|｜]{0,40}[|｜]\s*>")
@@ -886,6 +911,14 @@ REGISTRY = {
     "openbmb/MiniCPM-OCR-1.0": (strip_outer_whitespace, oxr_drop_image_links),
     # paddleocr-vl-16-port.py — strip only.
     "PaddlePaddle/PaddleOCR-VL-1.6": (strip_outer_whitespace,),
+    # davanstrien/uv-scripts ocr/paddleocr-vl-1.8.py — `raw` is PaddleOCRVL(pipeline_version="v1.8")'s
+    # assembled page Markdown (`PP-DocLayoutV4` regions read one by one via vLLM, joined in D2RO
+    # reading order; tables as HTML with inline style attributes, formulas as LaTeX). Figure regions
+    # are written as `<div style="text-align: center;"><img src="imgs/img_in_*_box_*.jpg" /></div>`
+    # placeholders and dropped (see paddleocr_vl_drop_image_placeholders). The row keeps footnotes
+    # and side notes (`--keep-labels footnote aside_text`), matching MiniCPM-OCR-1.0. No
+    # require_non_empty: a page with no text regions assembles to "". No POSTPROC_VERSION bump.
+    "PaddlePaddle/PaddleOCR-VL-1.8": (strip_outer_whitespace, paddleocr_vl_drop_image_placeholders),
     # qianfan-ocr-port.py — strict thinking strip (raises on an unterminated block), then raises on
     # empty. finish_reason == "length" is recorded by the driver, deliberately not raised: the
     # partial markdown is still the best transcription available.

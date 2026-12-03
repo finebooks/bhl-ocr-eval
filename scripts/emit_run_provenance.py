@@ -231,7 +231,9 @@ def main():
         return job.get("slug") or job["driver"].replace("-port.py", "").replace(".py", "")
 
     slug_to_model = {job_slug(j): j["model"] for j in plan["jobs"]}
-    slug_to_driver = {job_slug(j): j["driver"] for j in plan["jobs"] if "slug" in j}
+    slug_to_driver = {
+        job_slug(j): j["driver"] for j in plan["jobs"] if "slug" in j and "driver" in j
+    }
 
     # Resolved, because the summary lines below print paths relative to ROOT and `relative_to`
     # raises on a relative argument — passing `--out data/…` used to crash AFTER writing every
@@ -256,9 +258,11 @@ def main():
         path.write_text(json.dumps(record, indent=2, sort_keys=False) + "\n")
         pinned = "pinned" if record["model_revision"] else "NO MODEL REVISION"
         served = "SERVING" if record["settings"] else "no SERVING"
-        print(f"  {slug:20s} {pinned:18s} {served:12s} -> {path.relative_to(ROOT)}")
+        shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        print(f"  {slug:20s} {pinned:18s} {served:12s} -> {shown}")
         written.append(slug)
-    print(f"\n{len(written)} provenance files -> {out_dir.relative_to(ROOT)}")
+    shown_dir = out_dir.relative_to(ROOT) if out_dir.is_relative_to(ROOT) else out_dir
+    print(f"\n{len(written)} provenance files -> {shown_dir}")
 
 
 if __name__ == "__main__":

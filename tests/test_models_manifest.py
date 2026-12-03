@@ -153,3 +153,45 @@ def test_emit_provenance_supports_external_driver_source(monkeypatch, tmp_path):
     assert rec["producer"] == "davanstrien/uv-scripts ocr/ext-saturate.py via saturate on HF Jobs"
     assert rec["prompt"] == "<doclang>"
     assert rec["settings"] == {"model": "org/ext", "temperature": 0.0}
+
+    # External driver_source with in_process=True must emit "in-process (no saturate pump)" and
+    # omit SERVING even when no local drivers/ file exists.
+    monkeypatch.setattr(
+        ERP,
+        "_models_by_slug",
+        lambda: {
+            "ext-inproc": {
+                "display": "Ext InProc",
+                "type": "specialist",
+                "slug": "ext-inproc",
+                "in_process": True,
+                "driver_source": {
+                    "repo": "davanstrien/uv-scripts",
+                    "commit": sha,
+                    "path": "ocr/ext-inproc.py",
+                },
+            }
+        },
+    )
+    inproc = ERP.build("ext-inproc", "org/inproc", ["j2"], "mrev2", plan, {})
+    assert inproc["script"] == "davanstrien/uv-scripts/ocr/ext-inproc.py"
+    assert inproc["script_commit"] == sha
+    assert inproc["producer"] == "davanstrien/uv-scripts ocr/ext-inproc.py in-process (no saturate pump) on HF Jobs"
+    assert inproc["settings"] is None and inproc["prompt"] is None
+
+    # main() must accept a plan job with slug + model and no local "driver" key.
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(json.dumps({
+        **plan,
+        "jobs": [{"slug": "ext-inproc", "model": "org/inproc"}],
+    }))
+    job_map = tmp_path / "job-map.tsv"
+    job_map.write_text("ext-inproc\tj2\tmrev2\n")
+    out_dir = tmp_path / "prov"
+    monkeypatch.setattr(sys, "argv", [
+        "emit_run_provenance.py", "--plan", str(plan_file), "--job-map", str(job_map), "--out", str(out_dir),
+    ])
+    ERP.main()
+    written = json.loads((out_dir / "ext-inproc.json").read_text())
+    assert written["producer"] == "davanstrien/uv-scripts ocr/ext-inproc.py in-process (no saturate pump) on HF Jobs"
+    assert written["script"] == "davanstrien/uv-scripts/ocr/ext-inproc.py"

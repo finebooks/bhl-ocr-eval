@@ -282,7 +282,8 @@ def test_registry_covers_the_markdown_producing_drivers():
         "tencent/HunyuanOCR", "kraken/PP-OCRv6-medium", "lightonai/LightOnOCR-2-1B",
         "numind/NuExtract3",
         "allenai/olmOCR-2-7B-1025-FP8",
-        "ATH-MaaS/OvisOCR2", "PaddlePaddle/PaddleOCR-VL-1.6", "baidu/Qianfan-OCR",
+        "ATH-MaaS/OvisOCR2", "PaddlePaddle/PaddleOCR-VL-1.6", "PaddlePaddle/PaddleOCR-VL-1.8",
+        "baidu/Qianfan-OCR",
         "Qwen/Qwen3.5-9B", "ds4sd/SmolDocling-256M-preview", "baidu/Unlimited-OCR",
         "lightonai/LightOnOCR-3-4B", "lightonai/LightOnOCR-3-0.8B",
         "datalab-to/chandra-ocr-2", "datalab-to/indra-ocr",
@@ -685,3 +686,37 @@ def test_uocr2_joins_merged_blocks():
 
 def test_uocr2_empty_completion_is_an_empty_transcription():
     assert NO.apply_transforms("", NO.resolve_transforms("baidu/Unlimited-OCR-2"))[0] == ""
+
+
+def test_paddleocr_vl_18_drops_figure_placeholders_and_keeps_captions_and_tables():
+    crop1 = "imgs/img_in_image_box_115_0_2239_2965.jpg"
+    crop2 = "imgs/img_in_chart_box_10_20_300_400.png"
+    raw = (
+        f'<div style="text-align: center;"><img src="{crop1}" alt="Image" width="92%" /></div>\n\n'
+        f'<div style="text-align: center;"><img src="{crop2}" alt="Image" /></div>\n\n'
+        '<div style="text-align: center;">SWALLOW. Plate 65.</div>\n\n\n'
+        "<table border=1><tr><td>Plate.</td></tr></table>"
+    )
+    out = NO.apply_transforms(raw, NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"))[0]
+    assert "<img" not in out and "img_in_" not in out
+    # Unrelated triple blank lines elsewhere on the page stay untouched.
+    assert '<div style="text-align: center;">SWALLOW. Plate 65.</div>\n\n\n<table border=1>' in out
+    # Back-to-back placeholders between two paragraphs leave a single blank line.
+    mid = (
+        "Para A\n\n"
+        f'<div style="text-align: center;"><img src="{crop1}" /></div>\n\n'
+        f'<div style="text-align: center;"><img src="{crop2}" /></div>\n\n'
+        "Para B"
+    )
+    assert NO.paddleocr_vl_drop_image_placeholders(mid) == "Para A\n\nPara B"
+    # Non-crop imgs/ paths, external src, and <div> with caption text are left alone.
+    preserved = (
+        '<div style="text-align: center;"><img src="imgs/handwritten_note.jpg" /></div>\n\n'
+        f'<div style="text-align: center;"><img src="{crop1}" /> Fig. 1.</div>'
+    )
+    assert NO.paddleocr_vl_drop_image_placeholders(preserved) == preserved
+    assert NO.apply_transforms(
+        f'<div style="text-align: center;"><img src="{crop1}" alt="Image" /></div>',
+        NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"),
+    )[0] == ""
+    assert NO.apply_transforms("", NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"))[0] == ""

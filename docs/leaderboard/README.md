@@ -11,6 +11,7 @@ models:
   - rednote-hilab/dots.mocr
   - ATH-MaaS/OvisOCR2
   - PaddlePaddle/PaddleOCR-VL-1.6
+  - PaddlePaddle/PaddleOCR-VL-1.8
   - allenai/olmOCR-2-7B-1025-FP8
   - lightonai/LightOnOCR-2-1B
   - zai-org/GLM-OCR
@@ -26,7 +27,7 @@ datasets:
 
 # BHL OCR Leaderboard
 
-How well OCR and vision-language models transcribe 18th–19th-century book pages: 27 models scored
+How well OCR and vision-language models transcribe 18th–19th-century book pages: 29 models scored
 on all 2,165 pages of the IMPACT-BHL expert-transcribed ground truth, every run served by us under
 a pinned image, model revision, script commit and job id.
 

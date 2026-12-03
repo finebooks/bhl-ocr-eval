@@ -51,6 +51,20 @@ params = 0.959
 slug = "paddleocr-vl-16"
 driver = "paddleocr-vl-16-port.py"
 
+# Added 2026-12-03: 958,588,736 (BF16) at ca6cbfe. PP-DocLayoutV4 (Paddle .pdiparams format) is
+# not counted, as for MiniCPM-OCR-1.0's PP-DocLayoutV3 and OXR-1.0's D-FINE. Driven by a pinned
+# external uv-scripts recipe rather than a local drivers/ copy.
+["PaddlePaddle/PaddleOCR-VL-1.8"]
+display = "PaddleOCR-VL-1.8"
+type = "specialist"
+params = 0.959
+slug = "paddleocr-vl-18"
+in_process = true
+["PaddlePaddle/PaddleOCR-VL-1.8".driver_source]
+repo = "davanstrien/uv-scripts"
+commit = "fb8ccebbffbe2679293a08ccab9e0a98eaffadab"
+path = "ocr/paddleocr-vl-1.8.py"
+
 # Held for v1.1: detection + recognition pair, not a single Hub checkpoint.
 ["PaddlePaddle/PP-OCRv6_medium"]
 display = "PP-OCRv6"
