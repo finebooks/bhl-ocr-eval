@@ -745,47 +745,29 @@ def oxr_drop_image_links(text: str) -> str:
     return _MARKDOWN_IMAGE_LINK.sub("", text)
 
 
-_PADDLE_CROP_PATH = r'imgs/img_in_[a-z_]+_box_\d+_\d+_\d+_\d+\.(?:jpg|jpeg|png)'
-_PADDLE_CROP_SRC = rf'(?:"{_PADDLE_CROP_PATH}"|\'{_PADDLE_CROP_PATH}\')'
-# Strictly disjoint token classes before `src=` keep matching linear O(n) even on adversarial
-# whitespace runs, stay single-line, and still reject `data-src=`.
-_PADDLE_IMG_ATTRS = r'(?:[ \t]+[^\s>\n]+)*[ \t]+'
-_PADDLE_DIV_IMG_CORE = (
-    rf'<div(?:[ \t][^>\n]*)?>[ \t]*<img{_PADDLE_IMG_ATTRS}src={_PADDLE_CROP_SRC}[^>\n]*/?>[ \t]*</div>'
-)
-_PADDLE_DIV_IMG_BLOCK = re.compile(
-    rf'(?:(?:\n[ \t]*){{2,}})?{_PADDLE_DIV_IMG_CORE}'
-    rf'(?:(?:[ \t]*\n){{2,}}{_PADDLE_DIV_IMG_CORE})*(?:[ \t]*\n){{2,}}',
-    re.I,
-)
-_PADDLE_DIV_IMG = re.compile(_PADDLE_DIV_IMG_CORE, re.I)
-_PADDLE_BARE_IMG = re.compile(
-    rf'<img{_PADDLE_IMG_ATTRS}src={_PADDLE_CROP_SRC}[^>\n]*/?>',
-    re.I,
+_PADDLE_IMG_BLOCK = re.compile(
+    r'^<div style="text-align: center;">'
+    r'<img src="imgs/img_in_[a-z_]+_box_\d+_\d+_\d+_\d+\.(?:jpg|jpeg|png)"[^>\n]*/></div>$'
 )
 
 
 def paddleocr_vl_drop_image_placeholders(text: str) -> str:
     """Drop PaddleOCR-VL figure crop placeholders (`<div ...><img src="imgs/img_in_*_box_*.jpg" /></div>`).
 
-    PaddleOCRVL's `res.markdown` represents every detected image/figure region as an HTML image tag
-    pointing to an unsaved local crop path (`imgs/img_in_image_box_x1_y1_x2_y2.jpg`), wrapped in a
-    centered `<div>`. That is a placeholder, not transcription — same decision as
-    `oxr_drop_image_links` (OXR-1.0, MiniCPM-OCR-1.0), `drop_bbox_blocks` (OvisOCR2/3),
-    `unlimited_ocr2_to_markdown`, and `chandra_html_to_markdown`'s `include_images=False`.
-    Matching is narrowed to PaddleX's generated crop filename pattern and collapses blank lines
-    only around removed placeholders so unrelated prose, non-image `<div>` captions, and HTML
-    `<table>` blocks stay untouched.
+    PaddleOCRVL's `res.markdown` represents every detected image/figure region as a standalone
+    `<div style="text-align: center;"><img src="imgs/img_in_image_box_x1_y1_x2_y2.jpg" ... /></div>`
+    block pointing to an unsaved local crop. That is a placeholder, not transcription — same
+    decision and block-filter shape as `drop_bbox_blocks` (OvisOCR2/3), `oxr_drop_image_links`
+    (OXR-1.0, MiniCPM-OCR-1.0), `unlimited_ocr2_to_markdown`, and `chandra_html_to_markdown`'s
+    `include_images=False`. Non-image `<div>` captions, HTML `<table>` blocks, and unrelated blank
+    lines stay untouched.
 
     Registered without a POSTPROC_VERSION bump, following tiiuae/Falcon-OCR and
     openbmb/MiniCPM-OCR-1.0: a new model's first rules are part of the version it is born under.
     """
-    if "img_in_" not in text.lower():
-        return text.strip()
-    text = _PADDLE_DIV_IMG_BLOCK.sub("\n\n", text)
-    text = _PADDLE_DIV_IMG.sub("", text)
-    text = _PADDLE_BARE_IMG.sub("", text)
-    return text.strip()
+    return "\n\n".join(
+        b for b in text.split("\n\n") if not _PADDLE_IMG_BLOCK.match(b.strip())
+    ).strip()
 
 
 # Unlimited-OCR-2's block markup. Anything matching after Baidu's converter ran is markup it did

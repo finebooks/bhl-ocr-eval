@@ -709,17 +709,10 @@ def test_paddleocr_vl_18_drops_figure_placeholders_and_keeps_captions_and_tables
         "Para B"
     )
     assert NO.paddleocr_vl_drop_image_placeholders(mid) == "Para A\n\nPara B"
-    # Bare <img>, single-quoted src, and <img> sharing a <div> with caption text.
-    assert NO.paddleocr_vl_drop_image_placeholders(
-        f"Above\n\n<img alt='x' src='{crop1}'/>\n\nBelow"
-    ) == "Above\n\n\n\nBelow"
-    assert NO.paddleocr_vl_drop_image_placeholders(
-        f'<div><img src="{crop1}" /> Fig. 1.</div>'
-    ) == "<div> Fig. 1.</div>"
-    # Non-crop imgs/ paths, external src, data-src, and <divider> are left alone.
+    # Non-crop imgs/ paths, external src, and <div> with caption text are left alone.
     preserved = (
-        '<divider><img src="imgs/handwritten_note.jpg" />'
-        '<img data-src="imgs/img_in_image_box_1_2_3_4.jpg" src="https://example.org/x.jpg" /></divider>'
+        '<div style="text-align: center;"><img src="imgs/handwritten_note.jpg" /></div>\n\n'
+        f'<div style="text-align: center;"><img src="{crop1}" /> Fig. 1.</div>'
     )
     assert NO.paddleocr_vl_drop_image_placeholders(preserved) == preserved
     assert NO.apply_transforms(
@@ -727,8 +720,3 @@ def test_paddleocr_vl_18_drops_figure_placeholders_and_keeps_captions_and_tables
         NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"),
     )[0] == ""
     assert NO.apply_transforms("", NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"))[0] == ""
-    # Single-line tags only (no cross-newline match) and linear time on adversarial whitespace.
-    multiline = f'<img\n\nsrc="{crop1}" />'
-    assert NO.paddleocr_vl_drop_image_placeholders(multiline) == multiline
-    adversarial = f'<img{" " * 2000} alt="{crop1}"'
-    assert NO.paddleocr_vl_drop_image_placeholders(adversarial) == adversarial
