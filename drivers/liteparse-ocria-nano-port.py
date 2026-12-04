@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "liteparse==2.21.5",
+#     "liteparse==2.22.0",
 #     "datasets>=3.1.0",
 #     "huggingface-hub",
 #     "pandas",
@@ -10,12 +10,14 @@
 # ]
 #
 # [tool.uv]
-# exclude-newer = "2026-12-02T00:00:00Z"
+# exclude-newer = "2026-12-05T00:00:00Z"
 # ///
 """LiteParse + OCRia-nano-1 — a CPU OCR pipeline, as a self-contained inference driver.
 
 Run:
-    hf jobs uv run --detach --flavor cpu-upgrade -s HF_TOKEN --timeout 4h \\
+    hf jobs uv run --detach --flavor cpu-upgrade \\
+        --image ghcr.io/astral-sh/uv:python3.12-bookworm \\
+        -s HF_TOKEN --timeout 4h \\
         drivers/liteparse-ocria-nano-port.py -- \\
         --input-dataset <benchmark> --revision <sha> --id-column PageID \\
         --output hf://buckets/<owner>/<bucket>/<prefix>/
@@ -52,6 +54,7 @@ it — not an error. So the normalizer registers strip-only for this model (as f
 import argparse
 import io
 import json
+import platform
 import re
 import sys
 import tempfile
@@ -65,7 +68,7 @@ START = time.time()
 # - model / model_revision: the Hub repo and the commit snapshotted and installed via
 #   `models.pull(from_dir=...)`; see the module docstring.
 # - liteparse: the parser version, also pinned in the PEP-723 header above. Its transitive deps
-#   are fixed by the `exclude-newer` date in that header (2.21.5 shipped 2026-12-01).
+#   are fixed by the `exclude-newer` date in that header (2.22.0 shipped 2026-12-04).
 # - ocr_backend: "ocria-nano" — the row. Stated explicitly rather than relying on LiteParse's
 #   "ocria-nano once pulled, else Tesseract" default, which would silently fall back.
 # - output_format "markdown": LiteParse's own Markdown rendering, the default product path for
@@ -76,12 +79,13 @@ START = time.time()
 # - ocr_language: unset; OCRia routes per line and LiteParse documents that it ignores this.
 SERVING = {
     "model": "llamaindex/OCRia-nano-1",
-    "model_revision": "36cfbdaeb0832cc07fcf5c862775973c5fc77399",
-    "model_package_version": "1.0.0",
-    "liteparse": "2.21.5",
+    "model_revision": "fcc83535ef41d3d67684cec5878c29a3d880e976",
+    "model_package_version": "1.0.1",
+    "liteparse": "2.22.0",
     "ocr_backend": "ocria-nano",
     "output_format": "markdown",
     "keep_headers_footers": False,
+    "ocr_failure_fatal": True,
     "dpi": None,
     "ocr_language": None,
     "page_image_format": "PNG (lossless re-encode of the dataset image)",
@@ -92,6 +96,30 @@ FLUSH_EVERY = 100  # pages per part file — see write_part()
 
 def log(msg):
     print(f"[{time.time() - START:8.1f}s] {msg}", flush=True)
+
+
+def cpu_info() -> dict:
+    """Capture CPU model and x86 VNNI flags (visible in job logs for ONNX weight selection)."""
+    info = {
+        "arch": platform.machine(),
+        "model": platform.processor() or None,
+        "avx512_vnni": None,
+        "avx_vnni": None,
+    }
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        text = cpuinfo.read_text(errors="replace")
+        for line in text.splitlines():
+            if line.startswith("model name") and ":" in line:
+                info["model"] = line.split(":", 1)[1].strip()
+                break
+        for line in text.splitlines():
+            if line.startswith("flags") and ":" in line:
+                flags = set(line.split(":", 1)[1].split())
+                info["avx512_vnni"] = "avx512_vnni" in flags
+                info["avx_vnni"] = "avx_vnni" in flags
+                break
+    return info
 
 
 def to_pil(value):
@@ -131,6 +159,7 @@ def make_parser():
         "ocr_backend": SERVING["ocr_backend"],
         "output_format": SERVING["output_format"],
         "keep_headers_footers": SERVING["keep_headers_footers"],
+        "ocr_failure_fatal": SERVING["ocr_failure_fatal"],
         "quiet": True,
     }
     if SERVING["dpi"] is not None:
@@ -147,6 +176,8 @@ def transcribe(parser, image, workdir: Path):
     secs = time.time() - t0
     if result.page_errors:
         raise RuntimeError(f"LiteParse page errors: {result.page_errors}")
+    if result.num_pages != 1:
+        raise RuntimeError(f"expected 1 page, got {result.num_pages}")
     return result.text or "", {"num_pages": result.num_pages, "parse_secs": secs,
                                "width": image.width, "height": image.height}
 
@@ -229,6 +260,8 @@ def main():
 
     from datasets import load_dataset
 
+    hw = cpu_info()
+    log(f"host cpu: {json.dumps(hw)}")
     workdir = Path(tempfile.mkdtemp(prefix="liteparse-ocria-"))
     install_weights(workdir)
     parser = make_parser()
@@ -289,6 +322,7 @@ def main():
         "liteparse": SERVING["liteparse"],
         "model_revision": SERVING["model_revision"],
         "shard": f"{rank}/{world}",
+        "cpu": hw,
     }
     print("PORT liteparse-ocria-nano " + json.dumps(summary), flush=True)
 
