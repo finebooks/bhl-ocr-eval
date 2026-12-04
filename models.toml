@@ -225,6 +225,21 @@ params = 4.539
 slug = "lighton-ocr3-4b"
 driver = "lighton-ocr3-port.py"
 
+# Added 2026-12-02 (updated 2026-12-04): LiteParse 2.22.0 driving OCRia-nano-1 in-process on CPU
+# (ONNX Runtime). 0.00816B = 8,157,186 params summed over the ONNX initializers of all seven graphs
+# at revision fcc83535 (v1.0.1 adds rec_latin.u8.onnx for non-VNNI x86-64 CPUs, same param count:
+# detector 82,073 · router 38,054 · Latin/CJK/RTL/world recognisers 3,768,996 · LayoutNet
+# 4,268,063) — no safetensors index to read, so the ONNX graphs are the measurement.
+# "classical" like Indra OCR and kraken: a line detector + CTC recognisers (per the card) behind a
+# layout pipeline, not a generative page model.
+["llamaindex/OCRia-nano-1"]
+display = "LiteParse + OCRia-nano-1"
+type = "classical"
+params = 0.00816
+slug = "liteparse-ocria-nano"
+driver = "liteparse-ocria-nano-port.py"
+in_process = true
+
 # Added 2026-10-25: 630,800,504 in the header (F32), including the one MTP head
 # (card states 630,800,496 trainable).
 ["nvidia/Nemotron-3.5-Parse"]

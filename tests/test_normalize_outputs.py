@@ -279,7 +279,8 @@ def test_registry_covers_the_markdown_producing_drivers():
         "tiiuae/Falcon-OCR@v1.5",
         "rednote-hilab/dots.mocr",
         "rednote-hilab/dots.ocr", "google/gemma-4-12B-it", "zai-org/GLM-OCR",
-        "tencent/HunyuanOCR", "kraken/PP-OCRv6-medium", "lightonai/LightOnOCR-2-1B",
+        "tencent/HunyuanOCR", "kraken/PP-OCRv6-medium", "llamaindex/OCRia-nano-1",
+        "lightonai/LightOnOCR-2-1B",
         "numind/NuExtract3",
         "allenai/olmOCR-2-7B-1025-FP8",
         "ATH-MaaS/OvisOCR2", "PaddlePaddle/PaddleOCR-VL-1.6", "PaddlePaddle/PaddleOCR-VL-1.8",
@@ -352,6 +353,17 @@ def test_kraken_passes_an_empty_page_through_instead_of_raising():
     chain = NO.REGISTRY["kraken/PP-OCRv6-medium"]
     assert NO.require_non_empty not in chain
     text = "   \n"
+    for fn in chain:
+        text = fn(text)
+    assert text == ""
+
+
+def test_ocria_nano_passes_an_empty_page_through_instead_of_raising():
+    # Same contract as kraken: OCRia's line detector finds nothing on a blank leaf, and "" is the
+    # correct transcription there, not a producer error that would make the row ineligible.
+    chain = NO.REGISTRY["llamaindex/OCRia-nano-1"]
+    assert chain == (NO.strip_outer_whitespace,)
+    text = "  \n\n "
     for fn in chain:
         text = fn(text)
     assert text == ""
