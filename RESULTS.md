@@ -8,10 +8,10 @@ read each number; [DESIGN.md](DESIGN.md) explains why the numbers are built this
 
 ## One board
 
-**2,165 pages, 29 models.** Every page of the IMPACT-BHL ground truth
+**2,165 pages, 32 models.** Every page of the IMPACT-BHL ground truth
 (via [`finebooks/bhl-impact-gt`](https://huggingface.co/datasets/finebooks/bhl-impact-gt)),
 including 428 sparse/blank pages (plates, blanks, near-empty pages), scored for every model on the
-board. We ran 31 models; two are held back — see *What counts as a score*, below.
+board. We ran 34 models; two are held back — see *What counts as a score*, below.
 
 **A page can end three ways.** Scored; *looped* — the model hit its token cap mid repetition loop,
 which is counted in the Loop % column, scored as a page with no output in CER all pages, and
@@ -19,39 +19,42 @@ excluded from that row's other aggregates; or
 *errored* — the producer failed, and a single producer error makes the row ineligible for ranking
 (fail-closed). Every row below has zero producer errors.
 
-## Headline results (full 2,165 pages · scored 2026-08-04; four rows added 2026-10-23, one 2026-10-25, two 2026-10-26, one 2026-10-27, one 2026-10-28, one 2026-10-30, one 2026-11-23; all rows re-scored 2026-11-30 under norm 2026-11-30a; one row added 2026-12-01, one 2026-12-03)
+## Headline results (full 2,165 pages · scored 2026-08-04; four rows added 2026-10-23, one 2026-10-25, two 2026-10-26, one 2026-10-27, one 2026-10-28, one 2026-10-30, one 2026-11-23; all rows re-scored 2026-11-30 under norm 2026-11-30a; one row added 2026-12-01, one 2026-12-03, three 2026-12-15)
 
 | Rank | Model | CER all pages | 95% CI | CER reading | 95% CI | Content CER | Sparse/blank CER | Recall | Loop % |
 |---:|---|---:|---|---:|---|---:|---:|---:|---:|
-| 1 | **datalab-to/chandra-ocr-2** (new) | 0.0213 | [0.0151, 0.0278] | 0.0213 | [0.0151, 0.0278] | 0.0184 | 3.14 | 0.9810 | 0.09 |
-| 2 | **PaddlePaddle/PaddleOCR-VL-1.8** (new) | 0.0236 | [0.0153, 0.0293] | 0.0236 | [0.0153, 0.0293] | 0.0200 | 3.78 | 0.9736 | 0.00 |
-| 3 | **ibm-granite/granite-docling-v2-2b** (new) | 0.0302 | [0.0173, 0.0396] | 0.0302 | [0.0173, 0.0396] | 0.0283 | 2.03 | 0.9605 | 0.00 |
-| 4 | **lightonai/LightOnOCR-3-4B** (new) | 0.0307 | [0.0225, 0.0389] | 0.0246 | [0.0184, 0.0303] | 0.0225 | 2.28 | 0.9711 | 0.42 |
+| 1 | datalab-to/chandra-ocr-2 | 0.0213 | [0.0151, 0.0278] | 0.0213 | [0.0151, 0.0278] | 0.0184 | 3.14 | 0.9810 | 0.09 |
+| 2 | PaddlePaddle/PaddleOCR-VL-1.8 | 0.0236 | [0.0153, 0.0293] | 0.0236 | [0.0153, 0.0293] | 0.0200 | 3.78 | 0.9736 | 0.00 |
+| 3 | ibm-granite/granite-docling-v2-2b | 0.0302 | [0.0173, 0.0396] | 0.0302 | [0.0173, 0.0396] | 0.0283 | 2.03 | 0.9605 | 0.00 |
+| 4 | lightonai/LightOnOCR-3-4B | 0.0307 | [0.0225, 0.0389] | 0.0246 | [0.0184, 0.0303] | 0.0225 | 2.28 | 0.9711 | 0.42 |
 | 5 | ATH-MaaS/OvisOCR2 | 0.0325 | [0.0246, 0.0390] | 0.0300 | [0.0232, 0.0356] | 0.0275 | 2.79 | 0.9614 | 2.54 |
-| 6 | **baidu/Unlimited-OCR-2** (new) | 0.0328 | [0.0258, 0.0415] | 0.0328 | [0.0258, 0.0415] | 0.0310 | 1.90 | 0.9675 | 0.14 |
+| 6 | baidu/Unlimited-OCR-2 | 0.0328 | [0.0258, 0.0415] | 0.0328 | [0.0258, 0.0415] | 0.0310 | 1.90 | 0.9675 | 0.14 |
 | 7 | rednote-hilab/dots.mocr | 0.0329 | [0.0137, 0.0532] | 0.0210 | [0.0136, 0.0281] | 0.0188 | 2.23 | 0.9837 | 0.88 |
-| 8 | **openbmb/MiniCPM-OCR-1.0** (new) | 0.0333 | [0.0151, 0.0468] | 0.0333 | [0.0151, 0.0468] | 0.0312 | 2.29 | 0.9634 | 0.00 |
-| 9 | **tiiuae/Falcon-OCR@v1.5** (new) | 0.0335 | [0.0254, 0.0425] | 0.0301 | [0.0241, 0.0365] | 0.0281 | 2.31 | 0.9713 | 0.88 |
+| 8 | openbmb/MiniCPM-OCR-1.0 | 0.0333 | [0.0151, 0.0468] | 0.0333 | [0.0151, 0.0468] | 0.0312 | 2.29 | 0.9634 | 0.00 |
+| 9 | tiiuae/Falcon-OCR@v1.5 | 0.0335 | [0.0254, 0.0425] | 0.0301 | [0.0241, 0.0365] | 0.0281 | 2.31 | 0.9713 | 0.88 |
 | 10 | kraken/PP-OCRv6-medium | 0.0338 | [0.0238, 0.0442] | 0.0338 | [0.0238, 0.0442] | 0.0316 | 2.34 | 0.9763 | 0.00 |
-| 11 | **datalab-to/surya-ocr-2.5** (new) | 0.0350 | [0.0299, 0.0412] | 0.0350 | [0.0299, 0.0412] | 0.0326 | 2.62 | 0.9672 | 0.00 |
+| 11 | datalab-to/surya-ocr-2.5 | 0.0350 | [0.0299, 0.0412] | 0.0350 | [0.0299, 0.0412] | 0.0326 | 2.62 | 0.9672 | 0.00 |
 | 12 | allenai/olmOCR-2-7B-1025-FP8 | 0.0370 | [0.0128, 0.0543] | 0.0278 | [0.0121, 0.0439] | 0.0259 | 1.96 | 0.9573 | 0.55 |
-| 13 | **ATH-MaaS/OvisOCR3** (new) | 0.0377 | [0.0291, 0.0467] | 0.0373 | [0.0280, 0.0466] | 0.0275 | 10.38 | 0.9650 | 0.46 |
-| 14 | **lightonai/LightOnOCR-3-0.8B** (new) | 0.0437 | [0.0343, 0.0514] | 0.0364 | [0.0259, 0.0463] | 0.0337 | 2.80 | 0.9660 | 0.88 |
-| 15 | PaddlePaddle/PaddleOCR-VL-1.6 | 0.0476 | [0.0332, 0.0606] | 0.0392 | [0.0258, 0.0499] | 0.0366 | 2.69 | 0.9415 | 6.47 |
-| 16 | rednote-hilab/dots.ocr | 0.0483 | [0.0265, 0.0762] | 0.0223 | [0.0155, 0.0294] | 0.0207 | 1.79 | 0.9704 | 3.88 |
-| 17 | zai-org/GLM-OCR | 0.0527 | [0.0284, 0.0733] | 0.0491 | [0.0256, 0.0720] | 0.0235 | 26.93 | 0.9674 | 0.51 |
-| 18 | lightonai/LightOnOCR-2-1B | 0.0556 | [0.0350, 0.0854] | 0.0407 | [0.0247, 0.0569] | 0.0270 | 15.79 | 0.9688 | 2.08 |
-| 19 | baidu/Unlimited-OCR | 0.0575 | [0.0327, 0.0772] | 0.0575 | [0.0327, 0.0772] | 0.0422 | 16.19 | 0.9537 | 0.46 |
-| 20 | **nvidia/Nemotron-3.5-Parse** (new) | 0.0584 | [0.0485, 0.0682] | 0.0577 | [0.0478, 0.0676] | 0.0446 | 13.88 | 0.9202 | 6.56 |
-| 21 | **datalab-to/indra-ocr** (new) | 0.0620 | [0.0256, 0.0989] | 0.0620 | [0.0256, 0.0989] | 0.0599 | 2.30 | 0.9493 | 0.00 |
-| 22 | tesseract-5 | 0.0642 | [0.0421, 0.0794] | 0.0642 | [0.0421, 0.0794] | 0.0590 | 5.51 | 0.9210 | 0.00 |
-| 23 | deepseek-ai/DeepSeek-OCR-2 | 0.0663 | [0.0450, 0.0951] | 0.0613 | [0.0449, 0.0832] | 0.0594 | 2.09 | 0.9262 | 0.32 |
-| 24 | baidu/Qianfan-OCR | 0.0669 | [0.0397, 0.0937] | 0.0574 | [0.0311, 0.0876] | 0.0403 | 17.89 | 0.9540 | 1.06 |
-| 25 | deepseek-ai/DeepSeek-OCR | 0.0676 | [0.0471, 0.0840] | 0.0615 | [0.0466, 0.0751] | 0.0588 | 2.96 | 0.9206 | 0.55 |
-| 26 | Qwen/Qwen3.5-9B | 0.0704 | [0.0402, 0.0949] | 0.0499 | [0.0287, 0.0759] | 0.0306 | 19.98 | 0.9587 | 1.52 |
-| 27 | **SoMarkAI/OXR-1.0** (new) | 0.1104 | [0.0330, 0.1762] | 0.1104 | [0.0330, 0.1762] | 0.1085 | 2.11 | 0.9551 | 0.00 |
-| 28 | ds4sd/SmolDocling-256M-preview | 0.1252 | [0.0690, 0.1719] | 0.0661 | [0.0342, 0.1007] | 0.0649 | 1.21 | 0.8892 | 5.22 |
-| 29 | tiiuae/Falcon-OCR | 0.1383 | [0.0891, 0.1835] | 0.1383 | [0.0891, 0.1835] | 0.1123 | 27.66 | 0.9564 | 0.00 |
+| 13 | ATH-MaaS/OvisOCR3 | 0.0377 | [0.0291, 0.0467] | 0.0373 | [0.0280, 0.0466] | 0.0275 | 10.38 | 0.9650 | 0.46 |
+| 14 | lightonai/LightOnOCR-3-0.8B | 0.0437 | [0.0343, 0.0514] | 0.0364 | [0.0259, 0.0463] | 0.0337 | 2.80 | 0.9660 | 0.88 |
+| 15 | **llamaindex/OCRia-nano-1** (new) | 0.0462 | [0.0285, 0.0598] | 0.0462 | [0.0285, 0.0598] | 0.0441 | 2.27 | 0.9335 | 0.00 |
+| 16 | PaddlePaddle/PaddleOCR-VL-1.6 | 0.0476 | [0.0332, 0.0606] | 0.0392 | [0.0258, 0.0499] | 0.0366 | 2.69 | 0.9415 | 6.47 |
+| 17 | rednote-hilab/dots.ocr | 0.0483 | [0.0265, 0.0762] | 0.0223 | [0.0155, 0.0294] | 0.0207 | 1.79 | 0.9704 | 3.88 |
+| 18 | **datalab-to/indra-ocr@v1.2.0** (new) | 0.0513 | [0.0248, 0.0732] | 0.0513 | [0.0248, 0.0732] | 0.0492 | 2.27 | 0.9554 | 0.00 |
+| 19 | zai-org/GLM-OCR | 0.0527 | [0.0284, 0.0733] | 0.0491 | [0.0256, 0.0720] | 0.0235 | 26.93 | 0.9674 | 0.51 |
+| 20 | **datalab-to/indra-ocr@tiny-v1** (new) | 0.0537 | [0.0277, 0.0725] | 0.0537 | [0.0277, 0.0725] | 0.0515 | 2.35 | 0.9387 | 0.00 |
+| 21 | lightonai/LightOnOCR-2-1B | 0.0556 | [0.0350, 0.0854] | 0.0407 | [0.0247, 0.0569] | 0.0270 | 15.79 | 0.9688 | 2.08 |
+| 22 | baidu/Unlimited-OCR | 0.0575 | [0.0327, 0.0772] | 0.0575 | [0.0327, 0.0772] | 0.0422 | 16.19 | 0.9537 | 0.46 |
+| 23 | nvidia/Nemotron-3.5-Parse | 0.0584 | [0.0485, 0.0682] | 0.0577 | [0.0478, 0.0676] | 0.0446 | 13.88 | 0.9202 | 6.56 |
+| 24 | datalab-to/indra-ocr | 0.0620 | [0.0256, 0.0989] | 0.0620 | [0.0256, 0.0989] | 0.0599 | 2.30 | 0.9493 | 0.00 |
+| 25 | tesseract-5 | 0.0642 | [0.0421, 0.0794] | 0.0642 | [0.0421, 0.0794] | 0.0590 | 5.51 | 0.9210 | 0.00 |
+| 26 | deepseek-ai/DeepSeek-OCR-2 | 0.0663 | [0.0450, 0.0951] | 0.0613 | [0.0449, 0.0832] | 0.0594 | 2.09 | 0.9262 | 0.32 |
+| 27 | baidu/Qianfan-OCR | 0.0669 | [0.0397, 0.0937] | 0.0574 | [0.0311, 0.0876] | 0.0403 | 17.89 | 0.9540 | 1.06 |
+| 28 | deepseek-ai/DeepSeek-OCR | 0.0676 | [0.0471, 0.0840] | 0.0615 | [0.0466, 0.0751] | 0.0588 | 2.96 | 0.9206 | 0.55 |
+| 29 | Qwen/Qwen3.5-9B | 0.0704 | [0.0402, 0.0949] | 0.0499 | [0.0287, 0.0759] | 0.0306 | 19.98 | 0.9587 | 1.52 |
+| 30 | SoMarkAI/OXR-1.0 | 0.1104 | [0.0330, 0.1762] | 0.1104 | [0.0330, 0.1762] | 0.1085 | 2.11 | 0.9551 | 0.00 |
+| 31 | ds4sd/SmolDocling-256M-preview | 0.1252 | [0.0690, 0.1719] | 0.0661 | [0.0342, 0.1007] | 0.0649 | 1.21 | 0.8892 | 5.22 |
+| 32 | tiiuae/Falcon-OCR | 0.1383 | [0.0891, 0.1835] | 0.1383 | [0.0891, 0.1835] | 0.1123 | 27.66 | 0.9564 | 0.00 |
 
 The board is ranked on CER all pages: the reading-lane CER over all 2,165 pages, where a looped page
 is scored as if the model returned nothing (its whole reference text is missed, and none of the
@@ -644,6 +647,51 @@ built digest `sha256:81e57ade…`; `PP-DocLayoutV4` resolved at runtime at `d77d
 recipe-side revision pin). 2,165 pages took 31.6 minutes of job runtime on one RTX PRO 6000
 (26.5 minutes of inference at `1.36 pages/s`, plus vLLM startup and Hub upload). Apache-2.0.
 
+## Three CPU ONNX rows added 2026-12-15
+
+Same pinned benchmark, norm (`2026-11-30a`), scorer (`3.0`), and post-processing version (`3`) as
+the rest of the board. Combining all 32 scorecards reproduces all 29 earlier rows with zero diffs.
+Provenance: `data/full-2026-08/provenance/{liteparse-ocria-nano,indra-ocr-12,indra-tiny-v1}.json`.
+
+**llamaindex/OCRia-nano-1 (15th; 0.0462 [0.0285, 0.0598]).** An 8.16M-parameter CPU ONNX pipeline
+(line detector, script router, four CTC recognisers, and LayoutNet) driven in-process by LlamaIndex's
+`liteparse==2.22.0` (`drivers/liteparse-ocria-nano-port.py`, contributed via PR #26 and pinned to
+`v1.0.1` commit `fcc83535`). Content CER is `0.0441`, diplomatic CER `0.0765`, median page CER
+`0.0143`, sparse/blank `2.27`, recall `0.9335`, and `0.00%` loops (`0` errors, `375` clean empty
+pages). Across volumes it scores `0.0247` French (*Cuvier*), `0.0261` English (*Birds*), `0.0350`
+German (*Daschitinskelett*), `0.0538` *Trudy*, `0.0622` *Conchologia*, and `0.1397` 18th-c. Latin
+(*Piscium*), with `94.8%` footnote recall and `21.0%` caption recall. The `v1.0.1` release added
+`rec_latin.u8.onnx` for x86-64 CPUs without AVX-512 VNNI, resolving an earlier AMD EPYC int8
+regression (`0.0654 → 0.0462`). Ran across 4 parallel `cpu-upgrade` shards (`17m58s` wall / `4,228s`
+total CPU).
+
+**datalab-to/indra-ocr@v1.2.0 (18th; 0.0513 [0.0248, 0.0732]).** Datalab's `indra-ocr==1.3.0`
+default variant (`v1.2.0` tag, commit `a04fa100`, ~114 MB download; 16.9M measured parameters across
+20 active ONNX graphs plus n-gram `lm*.npz` tables; default `math=True`, `furniture=False`). The
+earlier `v1.1.0` row (`datalab-to/indra-ocr`, `0.0620`) stays on the board untouched. Compared with
+`v1.1.0`, `v1.2.0` lowers headline error by `0.0107` (`0.0492` content CER, `0.0081` median page
+CER, `2.27` sparse/blank, `0.9554` recall, `0.00%` loops), cutting *Conchologia* from `0.120` to
+`0.0797`, *Piscium* to `0.1097`, *Trudy* to `0.0617`, *Daschitinskelett* to `0.0409`, *Birds* to
+`0.0268`, and *Cuvier* to `0.0139`. Diplomatic CER (`0.1066`) remains much wider than reading CER
+because of orthography folding and emitted tables/markup, and plate caption recall stays low
+(`8.8%`, vs. `96.9%` on footnotes). Ran all 2,165 pages on one 8-vCPU `cpu-upgrade` job in `6m23s`
+(`382.8s`, `5.66 pages/s`). Weights: modified OpenRAIL-M (free for research, personal use, and
+startups under $5M in funding or revenue; code Apache-2.0).
+
+**datalab-to/indra-ocr@tiny-v1 (20th; 0.0537 [0.0277, 0.0725]).** The sub-1 MB browser/CPU variant
+from `indra-ocr==1.3.0` (`tiny-v1` tag, commit `319efa31`): **983K parameters (975 KB of weights)**
+across 6 ONNX graphs using INT8/INT4/FP16 (`det`, `rec`, `order`, `orient`, `tsr_split`, `tsr_rel`),
+with no language model (`lm.npz`), math, handwriting, or non-Latin OCR. Despite a ~117× smaller
+download than `v1.2.0`, headline CER increases by only `+0.0024` (`0.0515` content CER, `0.0111`
+median page CER, `2.35` sparse/blank, `0.9387` recall, `0.00%` loops), ahead of `Indra OCR (v1.1)`
+(`0.0620`), `Tesseract 5` (`0.0642`), and several multi-billion-parameter VLMs on headline CER.
+Per-volume CER: `0.0178` *Cuvier*, `0.0293` *Birds* (`0.0033` median page CER), `0.0415`
+*Daschitinskelett*, `0.0719` *Trudy*, `0.0736` *Conchologia*, and `0.1329` *Piscium*; caption
+recall is `4.3%` (`96.4%` footnotes) and diplomatic CER is `0.1126`. A 20-page strided check
+between Apple Silicon (`arm64`) and AMD EPYC (`x86_64`) on `onnxruntime==1.32.0` was 20/20
+byte-identical. Ran all 2,165 pages on one 8-vCPU `cpu-upgrade` job in `5m48s` (`347.7s`,
+`6.23 pages/s`). Weights: modified OpenRAIL-M ($5M cap; code Apache-2.0).
+
 ## Caveats
 
 - **Wide CIs by design.** The ground truth spans six volumes (books), and the bootstrap resamples
@@ -698,7 +746,7 @@ Every row's exact image is pinned in its provenance file (`job.docker_image` in
 | Falcon-OCR (v1 and 1.5) | `ghcr.io/tiiuae/falcon-ocr` (vendor image, one digest per row) | vendor pipeline port |
 | Surya OCR 2.5 | `vllm/vllm-openai:v0.25.1` (by digest) + `surya-ocr` 0.23.0 in its own environment | the package's own vLLM pin; the package and vLLM need separate environments |
 | Granite Docling V2 2B | `ghcr.io/astral-sh/uv:python3.12-bookworm` + pinned `vllm` wheel (`0.34.1rc1.dev394+g74fe4c1b3`) + `transformers==5.23.0` | architecture landed after vLLM 0.34.0; wheel index pinned to commit `74fe4c1b3` |
-| tesseract-5, kraken PP-OCRv6, Indra OCR | `ghcr.io/astral-sh/uv:python3.12-bookworm` | CPU pipelines, no vLLM |
+| tesseract-5, kraken PP-OCRv6, LiteParse + OCRia-nano-1, Indra OCR (v1.1, 1.2, Tiny) | `ghcr.io/astral-sh/uv:python3.12-bookworm` | CPU pipelines, no vLLM |
 
 ## Where the numbers come from
 

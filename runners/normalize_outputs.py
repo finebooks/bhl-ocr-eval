@@ -872,9 +872,11 @@ REGISTRY = {
     # (fix_escaped_dollars); that is a decision about math markup, which this corpus does not
     # contain, so it is not applied. Thinking is disabled at the server and per request; the
     # canary had no `<think>` tags, so no thinking strip is registered.
-    # indra-ocr-port.py — strip only. `raw` is the package's own markdown. No
-    # require_non_empty: an empty page is the right answer on a blank leaf (as for kraken).
+    # indra-ocr-port.py / indra-ocr-13-port.py — strip only. `raw` is the package's own markdown.
+    # No require_non_empty: an empty page is the right answer on a blank leaf (as for kraken).
     "datalab-to/indra-ocr": (strip_outer_whitespace,),
+    "datalab-to/indra-ocr@v1.2.0": (strip_outer_whitespace,),
+    "datalab-to/indra-ocr@tiny-v1": (strip_outer_whitespace,),
     # chandra-ocr2-port.py — the vendor's HTML -> markdown conversion (see the function).
     "datalab-to/chandra-ocr-2": (strip_outer_whitespace, chandra_html_to_markdown),
     # surya-ocr25-port.py — `raw` is the surya-ocr package's page blocks as JSON; rendered with the
