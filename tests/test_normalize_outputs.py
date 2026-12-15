@@ -288,6 +288,7 @@ def test_registry_covers_the_markdown_producing_drivers():
         "Qwen/Qwen3.5-9B", "ds4sd/SmolDocling-256M-preview", "baidu/Unlimited-OCR",
         "lightonai/LightOnOCR-3-4B", "lightonai/LightOnOCR-3-0.8B",
         "datalab-to/chandra-ocr-2", "datalab-to/indra-ocr",
+        "datalab-to/indra-ocr@v1.2.0", "datalab-to/indra-ocr@tiny-v1",
         "nvidia/Nemotron-3.5-Parse",
         "ATH-MaaS/OvisOCR3", "SoMarkAI/OXR-1.0", "baidu/Unlimited-OCR-2",
         "openbmb/MiniCPM-OCR-1.0", "datalab-to/surya-ocr-2.5",
@@ -602,7 +603,8 @@ def test_both_deepseek_models_are_registered_with_the_strip():
         assert NO.deepseek_strip_grounding in NO.REGISTRY[model], model
 
 
-@pytest.mark.parametrize("model", ["datalab-to/indra-ocr", "lightonai/LightOnOCR-3-4B",
+@pytest.mark.parametrize("model", ["datalab-to/indra-ocr", "datalab-to/indra-ocr@v1.2.0",
+                                   "datalab-to/indra-ocr@tiny-v1", "lightonai/LightOnOCR-3-4B",
                                    "lightonai/LightOnOCR-3-0.8B"])
 def test_new_strip_only_rows_pass_an_empty_page_through(model):
     # Same reason as kraken: an empty transcription of a blank leaf is the right answer, and
