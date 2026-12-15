@@ -15,5 +15,8 @@
   "zai-org/GLM-OCR": "ca5d8b3e287e52589e37c28385d9655ee4372f9d",
   "openbmb/MiniCPM-OCR-1.0": "a59a4acf215e34c6d73149e9eafdb88ed2086e39",
   "datalab-to/surya-ocr-2.5": "00c843e9cae45611dca0a6dc2c9bbbf2dadaaed3",
-  "PaddlePaddle/PaddleOCR-VL-1.8": "ca6cbfe01cd8f7a226fdc4d0fcfed35f81695e0f"
+  "PaddlePaddle/PaddleOCR-VL-1.8": "ca6cbfe01cd8f7a226fdc4d0fcfed35f81695e0f",
+  "llamaindex/OCRia-nano-1": "fcc83535ef41d3d67684cec5878c29a3d880e976",
+  "datalab-to/indra-ocr@v1.2.0": "a04fa100e778192aa54d040a983983c6d3ee4ce5",
+  "datalab-to/indra-ocr@tiny-v1": "319efa31598ca678cf3637baa07c2fcb898bc617"
 }

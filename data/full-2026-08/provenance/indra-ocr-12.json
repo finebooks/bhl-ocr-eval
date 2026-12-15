@@ -1,0 +1,84 @@
+{
+  "producer": "bhl-ocr-eval drivers/indra-ocr-13-port.py in-process (no saturate pump) on HF Jobs",
+  "run_id": "indra-ocr-13-2026-12",
+  "script": "drivers/indra-ocr-13-port.py",
+  "script_commit": "4cdf041a63f12aee19c84249f72570f38f640123 (feat/board-2026-12-15-cpu-ocr)",
+  "benchmark_dataset": "davanstrien/bhl-eval-impact-full-2165-v1",
+  "benchmark_resolved_revision": "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+  "benchmark_page_set_fingerprint": "411a92e4a0e490711dff5875f75363255f2279232c0635fdb162ba4b199da9fd",
+  "model": "datalab-to/indra-ocr@v1.2.0",
+  "model_revision": "a04fa100e778192aa54d040a983983c6d3ee4ce5",
+  "prompt": null,
+  "settings": {
+    "model": "datalab-to/indra-ocr@v1.2.0",
+    "repo": "datalab-to/indra-ocr",
+    "package": "indra-ocr==1.3.0",
+    "onnxruntime": "1.32.0",
+    "variants": {
+      "default": {
+        "model_tag": "v1.2.0",
+        "math": true
+      },
+      "tiny": {
+        "model_tag": "tiny-v1",
+        "math": false
+      }
+    },
+    "mode": "auto",
+    "furniture": false,
+    "dpi": 200.0,
+    "threads_per_worker": 1
+  },
+  "postproc_version": "3",
+  "norm_version": "2026-11-30a",
+  "scorer_version": "3.0",
+  "job": {
+    "id": "6b2188d9b9ed41260c188623",
+    "created_at": "2026-12-15 18:37:13.981000+00:00",
+    "started_at": "2026-12-15 18:37:20.169000+00:00",
+    "finished_at": "2026-12-15 18:44:06.076000+00:00",
+    "docker_image": "ghcr.io/astral-sh/uv:python3.12-bookworm",
+    "space_id": null,
+    "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+    "command": [
+      "uv",
+      "run",
+      "/data/indra-ocr-13-port.py",
+      "--variant",
+      "default",
+      "--input-dataset",
+      "davanstrien/bhl-eval-impact-full-2165-v1",
+      "--revision",
+      "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+      "--image-column",
+      "image",
+      "--id-column",
+      "PageID",
+      "--output",
+      "hf://buckets/davanstrien/bhl-ocr-runs/indra-ocr-13-2026-12/indra-ocr-12/"
+    ],
+    "arguments": [],
+    "environment": {},
+    "secrets": [
+      "HF_TOKEN"
+    ],
+    "flavor": "cpu-upgrade",
+    "labels": {
+      "name": "bhl-indra-v120"
+    },
+    "volumes": [
+      "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261215T183712-1f4d8d')"
+    ],
+    "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+    "durations": "JobDurations(scheduling_secs=6, running_secs=405, total_secs=412)",
+    "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+    "endpoint": "https://huggingface.co",
+    "url": "https://huggingface.co/jobs/davanstrien/6b2188d9b9ed41260c188623"
+  },
+  "outputs": {
+    "consolidated": "data/full-2026-08/consolidated/indra-ocr-12.parquet",
+    "rows": 2165,
+    "unique_page_ids": 2165,
+    "sha256": "6abfbf649ec487ad10490b776a34e1164308f3df471726373f8855bd89982d15"
+  }
+}

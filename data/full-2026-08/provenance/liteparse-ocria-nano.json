@@ -1,0 +1,208 @@
+{
+  "producer": "bhl-ocr-eval drivers/liteparse-ocria-nano-port.py in-process (no saturate pump) on HF Jobs",
+  "run_id": "ocria-nano-1-2.22.0-2026-12-04",
+  "script": "drivers/liteparse-ocria-nano-port.py",
+  "script_commit": "1d7b41432a4cdb51f81e9b85cafb5418a2f724aa (PR #26 merged on finebooks/main; driver AST identical to 16e3154 uploaded to Jobs)",
+  "benchmark_dataset": "davanstrien/bhl-eval-impact-full-2165-v1",
+  "benchmark_resolved_revision": "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+  "benchmark_page_set_fingerprint": "411a92e4a0e490711dff5875f75363255f2279232c0635fdb162ba4b199da9fd",
+  "model": "llamaindex/OCRia-nano-1",
+  "model_revision": "fcc83535ef41d3d67684cec5878c29a3d880e976",
+  "prompt": null,
+  "settings": {
+    "model": "llamaindex/OCRia-nano-1",
+    "model_revision": "fcc83535ef41d3d67684cec5878c29a3d880e976",
+    "model_package_version": "1.0.1",
+    "liteparse": "2.22.0",
+    "ocr_backend": "ocria-nano",
+    "output_format": "markdown",
+    "keep_headers_footers": false,
+    "ocr_failure_fatal": true,
+    "dpi": null,
+    "ocr_language": null,
+    "page_image_format": "PNG (lossless re-encode of the dataset image)"
+  },
+  "postproc_version": "3",
+  "norm_version": "2026-11-30a",
+  "scorer_version": "3.0",
+  "job": {
+    "ids": [
+      "6b12ce055f905d980055cabf",
+      "6b12ce08dccc34da944dd5af",
+      "6b12ce0b5f905d980055cad0",
+      "6b12ce0edccc34da944dd5c5"
+    ],
+    "records": [
+      {
+        "id": "6b12ce055f905d980055cabf",
+        "created_at": "2026-12-04 14:28:21.748000+00:00",
+        "started_at": "2026-12-04 14:28:26.790000+00:00",
+        "finished_at": "2026-12-04 14:46:26.363000+00:00",
+        "docker_image": "ghcr.io/astral-sh/uv:python3.12-bookworm",
+        "space_id": null,
+        "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+        "command": [
+          "uv",
+          "run",
+          "/data/liteparse-ocria-nano-port.py",
+          "--input-dataset",
+          "davanstrien/bhl-eval-impact-full-2165-v1",
+          "--revision",
+          "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+          "--id-column",
+          "PageID",
+          "--shard",
+          "0/4",
+          "--output",
+          "hf://buckets/davanstrien/bhl-ocr-runs/ocria-nano-1-2.22.0-2026-12-04/"
+        ],
+        "arguments": [],
+        "environment": {},
+        "secrets": [
+          "HF_TOKEN"
+        ],
+        "flavor": "cpu-upgrade",
+        "labels": {
+          "name": "bhl-ocria-nano-2220-r0"
+        },
+        "volumes": [
+          "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261204T142819-d20e0b')"
+        ],
+        "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+        "durations": "JobDurations(scheduling_secs=5, running_secs=1079, total_secs=1084)",
+        "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+        "endpoint": "https://huggingface.co",
+        "url": "https://huggingface.co/jobs/davanstrien/6b12ce055f905d980055cabf"
+      },
+      {
+        "id": "6b12ce08dccc34da944dd5af",
+        "created_at": "2026-12-04 14:28:24.659000+00:00",
+        "started_at": "2026-12-04 14:28:29.821000+00:00",
+        "finished_at": "2026-12-04 14:45:36.065000+00:00",
+        "docker_image": "ghcr.io/astral-sh/uv:python3.12-bookworm",
+        "space_id": null,
+        "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+        "command": [
+          "uv",
+          "run",
+          "/data/liteparse-ocria-nano-port.py",
+          "--input-dataset",
+          "davanstrien/bhl-eval-impact-full-2165-v1",
+          "--revision",
+          "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+          "--id-column",
+          "PageID",
+          "--shard",
+          "1/4",
+          "--output",
+          "hf://buckets/davanstrien/bhl-ocr-runs/ocria-nano-1-2.22.0-2026-12-04/"
+        ],
+        "arguments": [],
+        "environment": {},
+        "secrets": [
+          "HF_TOKEN"
+        ],
+        "flavor": "cpu-upgrade",
+        "labels": {
+          "name": "bhl-ocria-nano-2220-r1"
+        },
+        "volumes": [
+          "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261204T142822-0e1be3')"
+        ],
+        "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+        "durations": "JobDurations(scheduling_secs=5, running_secs=1026, total_secs=1031)",
+        "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+        "endpoint": "https://huggingface.co",
+        "url": "https://huggingface.co/jobs/davanstrien/6b12ce08dccc34da944dd5af"
+      },
+      {
+        "id": "6b12ce0b5f905d980055cad0",
+        "created_at": "2026-12-04 14:28:27.481000+00:00",
+        "started_at": "2026-12-04 14:28:32.867000+00:00",
+        "finished_at": "2026-12-04 14:46:00.199000+00:00",
+        "docker_image": "ghcr.io/astral-sh/uv:python3.12-bookworm",
+        "space_id": null,
+        "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+        "command": [
+          "uv",
+          "run",
+          "/data/liteparse-ocria-nano-port.py",
+          "--input-dataset",
+          "davanstrien/bhl-eval-impact-full-2165-v1",
+          "--revision",
+          "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+          "--id-column",
+          "PageID",
+          "--shard",
+          "2/4",
+          "--output",
+          "hf://buckets/davanstrien/bhl-ocr-runs/ocria-nano-1-2.22.0-2026-12-04/"
+        ],
+        "arguments": [],
+        "environment": {},
+        "secrets": [
+          "HF_TOKEN"
+        ],
+        "flavor": "cpu-upgrade",
+        "labels": {
+          "name": "bhl-ocria-nano-2220-r2"
+        },
+        "volumes": [
+          "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261204T142825-bee3b3')"
+        ],
+        "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+        "durations": "JobDurations(scheduling_secs=5, running_secs=1047, total_secs=1052)",
+        "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+        "endpoint": "https://huggingface.co",
+        "url": "https://huggingface.co/jobs/davanstrien/6b12ce0b5f905d980055cad0"
+      },
+      {
+        "id": "6b12ce0edccc34da944dd5c5",
+        "created_at": "2026-12-04 14:28:30.395000+00:00",
+        "started_at": "2026-12-04 14:28:34.882000+00:00",
+        "finished_at": "2026-12-04 14:46:55.570000+00:00",
+        "docker_image": "ghcr.io/astral-sh/uv:python3.12-bookworm",
+        "space_id": null,
+        "owner": "JobOwner(id='60107b385ac3e86b3ea4fc34', name='davanstrien', type='user')",
+        "command": [
+          "uv",
+          "run",
+          "/data/liteparse-ocria-nano-port.py",
+          "--input-dataset",
+          "davanstrien/bhl-eval-impact-full-2165-v1",
+          "--revision",
+          "3ee88b4bfd553622561b8b2c002ac4e293a5e06e",
+          "--id-column",
+          "PageID",
+          "--shard",
+          "3/4",
+          "--output",
+          "hf://buckets/davanstrien/bhl-ocr-runs/ocria-nano-1-2.22.0-2026-12-04/"
+        ],
+        "arguments": [],
+        "environment": {},
+        "secrets": [
+          "HF_TOKEN"
+        ],
+        "flavor": "cpu-upgrade",
+        "labels": {
+          "name": "bhl-ocria-nano-2220-r3"
+        },
+        "volumes": [
+          "Volume(type='bucket', source='davanstrien/jobs-artifacts', mount_path='/data', revision=None, read_only=False, path='20261204T142828-b1a338')"
+        ],
+        "status": "JobStatus(stage='COMPLETED', message=None, expose_urls=None, ssh_url=None)",
+        "durations": "JobDurations(scheduling_secs=4, running_secs=1100, total_secs=1105)",
+        "initiator": "JobInitiator(type='user', id='60107b385ac3e86b3ea4fc34', name='davanstrien')",
+        "endpoint": "https://huggingface.co",
+        "url": "https://huggingface.co/jobs/davanstrien/6b12ce0edccc34da944dd5c5"
+      }
+    ]
+  },
+  "outputs": {
+    "consolidated": "data/full-2026-08/consolidated/liteparse-ocria-nano.parquet",
+    "rows": 2165,
+    "unique_page_ids": 2165,
+    "sha256": "06f1f60ddb625c08ec162ee2cef07f50e398c73934d9f3f797a03944a3f329ad"
+  }
+}

@@ -21,13 +21,15 @@ models:
   - deepseek-ai/DeepSeek-OCR
   - deepseek-ai/DeepSeek-OCR-2
   - ds4sd/SmolDocling-256M-preview
+  - llamaindex/OCRia-nano-1
+  - datalab-to/indra-ocr
 datasets:
   - finebooks/bhl-impact-gt
 ---
 
 # BHL OCR Leaderboard
 
-How well OCR and vision-language models transcribe 18th–19th-century book pages: 29 models scored
+How well OCR and vision-language models transcribe 18th–19th-century book pages: 32 models scored
 on all 2,165 pages of the IMPACT-BHL expert-transcribed ground truth, every run served by us under
 a pinned image, model revision, script commit and job id.
 
