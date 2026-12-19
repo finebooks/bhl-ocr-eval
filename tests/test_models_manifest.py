@@ -103,6 +103,7 @@ def test_bake_leaderboard_and_emit_provenance_read_manifest(monkeypatch):
     assert "surya-ocr25-port.py" in ERP._in_process_drivers()
     assert "liteparse-ocria-nano-port.py" in ERP._in_process_drivers()
     assert "indra-ocr-13-port.py" in ERP._in_process_drivers()
+    assert "pleias-ocr-port.py" in ERP._in_process_drivers()
     assert "chandra-ocr2-port.py" not in ERP._in_process_drivers()
 
     # Overriding driver_name must decide `in-process` vs `via saturate` from the driver, not the slug.

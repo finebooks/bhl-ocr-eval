@@ -73,6 +73,23 @@ type = "classical"
 det = "PaddlePaddle/PP-OCRv6_medium_det"
 rec = "PaddlePaddle/PP-OCRv6_medium_rec"
 
+# Added 2026-12-18: Pleias-OCR v2.1.0 running in-process on CPU (FP32 ONNX Runtime).
+# 0.0284B = 28,351,096 params across all 14 FP32 ONNX graphs at revision c156e83b
+# (27,564,664 initializer params: det 230,363 · orient2_page 658,212 · orient2_line 166,033 ·
+# route_v2_enc 196,096 · route_v2_page 267,528 · rec_base 2,793,701 · rec_cjk 2,873,972 ·
+# rec_rtl 1,259,924 · rec_world 1,456,907 · linenet_v4 571,833 · rec_hw_latin 8,836,517 ·
+# math1d_v2_enc 2,640,448 · math1d_v2_dec_step_kv 2,408,384 · rel2 3,204,746) plus
+# rel2_gemb.npy (4096x192 = 786,432). "classical" like Indra OCR, LiteParse + OCRia-nano-1,
+# and kraken: line detector + CTC recognisers behind a layout/reading-order module (plus
+# line-level Math1D decoder), not a generative page VLM.
+["PleIAs/Pleias-OCR"]
+display = "Pleias-OCR"
+type = "classical"
+params = 0.0284
+slug = "pleias-ocr"
+driver = "pleias-ocr-port.py"
+in_process = true
+
 # The only generalist VLM on the board. Type is "VLM" (not "generalist"): matches CATCOL/filter.
 ["Qwen/Qwen3.5-9B"]
 display = "Qwen3.5-9B"

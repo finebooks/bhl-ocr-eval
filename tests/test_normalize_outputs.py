@@ -289,6 +289,7 @@ def test_registry_covers_the_markdown_producing_drivers():
         "lightonai/LightOnOCR-3-4B", "lightonai/LightOnOCR-3-0.8B",
         "datalab-to/chandra-ocr-2", "datalab-to/indra-ocr",
         "datalab-to/indra-ocr@v1.2.0", "datalab-to/indra-ocr@tiny-v1",
+        "PleIAs/Pleias-OCR",
         "nvidia/Nemotron-3.5-Parse",
         "ATH-MaaS/OvisOCR3", "SoMarkAI/OXR-1.0", "baidu/Unlimited-OCR-2",
         "openbmb/MiniCPM-OCR-1.0", "datalab-to/surya-ocr-2.5",
@@ -734,3 +735,10 @@ def test_paddleocr_vl_18_drops_figure_placeholders_and_keeps_captions_and_tables
         NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"),
     )[0] == ""
     assert NO.apply_transforms("", NO.resolve_transforms("PaddlePaddle/PaddleOCR-VL-1.8"))[0] == ""
+
+
+def test_pleias_ocr_strips_outer_whitespace_and_allows_empty_blank_pages():
+    chain = NO.resolve_transforms("PleIAs/Pleias-OCR")
+    assert chain == (NO.strip_outer_whitespace,)
+    assert NO.apply_transforms("\n# Chapter I\n\nBody text.\n\n", chain)[0] == "# Chapter I\n\nBody text."
+    assert NO.apply_transforms("", chain)[0] == ""
