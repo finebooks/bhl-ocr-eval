@@ -877,6 +877,11 @@ REGISTRY = {
     "datalab-to/indra-ocr": (strip_outer_whitespace,),
     "datalab-to/indra-ocr@v1.2.0": (strip_outer_whitespace,),
     "datalab-to/indra-ocr@tiny-v1": (strip_outer_whitespace,),
+    # pleias-ocr-port.py — strip only. `raw` is PleiasOCR's own Markdown rendering (page headers,
+    # footers, page numbers, and non-text regions already omitted by default; tables as HTML).
+    # No require_non_empty: a blank leaf answered with "" is a valid answer (as for kraken/Indra).
+    # Registered without a POSTPROC_VERSION bump (new model).
+    "PleIAs/Pleias-OCR": (strip_outer_whitespace,),
     # chandra-ocr2-port.py — the vendor's HTML -> markdown conversion (see the function).
     "datalab-to/chandra-ocr-2": (strip_outer_whitespace, chandra_html_to_markdown),
     # surya-ocr25-port.py — `raw` is the surya-ocr package's page blocks as JSON; rendered with the
