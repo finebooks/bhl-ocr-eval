@@ -44,6 +44,17 @@ params = 0.853
 slug = "ovis-ocr3"
 driver = "ovis-ocr3-port.py"
 
+# A rank-8 LoRA on OvisOCR3: 852,985,920 base (BF16) + 3,936,768 adapter params = 856,922,688, from
+# the safetensors headers. Kraken's bundled line segmenter, used only for the second read, is not
+# counted, as for OXR-1.0's D-FINE.
+["eclecticherbalist/eclectic-ocr-0.8b"]
+display = "Eclectic OCR v1"
+type = "specialist"
+params = 0.857
+slug = "eclectic-ocr"
+driver = "eclectic-ocr-port.py"
+in_process = true
+
 ["PaddlePaddle/PaddleOCR-VL-1.6"]
 display = "PaddleOCR-VL-1.6"
 type = "specialist"
