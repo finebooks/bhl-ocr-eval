@@ -903,6 +903,10 @@ REGISTRY = {
     # same bbox placeholder blocks, dropped the same way. The card's repeated-tail cleanup is
     # not ported, as for OvisOCR2 (see drop_bbox_blocks). No POSTPROC_VERSION bump (new model).
     "ATH-MaaS/OvisOCR3": (strip_outer_whitespace, drop_bbox_blocks),
+    # eclectic-ocr-port.py — strip only. The prompt asks for a plain transcription, so there are no
+    # bbox blocks to drop, unlike its OvisOCR3 base. NO require_non_empty: the model was trained to
+    # return "" on a blank page. No POSTPROC_VERSION bump (new model).
+    "eclecticherbalist/eclectic-ocr-0.8b": (strip_outer_whitespace,),
     # oxr-port.py — `raw` is the vendor API's assembled markdown; figure crops are written as
     # image links and dropped (see oxr_drop_image_links). LaTeX-wrapped labels
     # (`$\mathrm{Msst}$`) need no rule: the frozen reading-lane markup strip removes LaTeX

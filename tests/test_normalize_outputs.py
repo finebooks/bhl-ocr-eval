@@ -293,6 +293,7 @@ def test_registry_covers_the_markdown_producing_drivers():
         "ATH-MaaS/OvisOCR3", "SoMarkAI/OXR-1.0", "baidu/Unlimited-OCR-2",
         "openbmb/MiniCPM-OCR-1.0", "datalab-to/surya-ocr-2.5",
         "ibm-granite/granite-docling-v2-2b",
+        "eclecticherbalist/eclectic-ocr-0.8b",
     }
 
 
